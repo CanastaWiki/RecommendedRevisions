@@ -656,7 +656,8 @@ extensions:
     - database update
 - Widgets:
     Wikidata ID: Q21679156
-    commit: 45574a295b975cdd10b838fcf95a579bffcad764
+    branch: master
+    commit: 742cf9091a8530653fb889dd323247e7b287063f # v. 1.7.2
     persistent directories:
     - compiled_templates
     additional steps:
