@@ -519,7 +519,7 @@ extensions:
 - SemanticWatchlist:
     Wikidata ID: Q21678523
     repository: https://github.com/SemanticMediaWiki/SemanticWatchlist
-    commit: debdf9891896ec52d462070e545e793cfd9cc7c0
+    commit: 9383f4484ad0e3240aa471c101b16607cb2f3ea6 # v. 1.4.0
     required extensions:
     - SemanticMediaWiki
 - SimpleBatchUpload:
