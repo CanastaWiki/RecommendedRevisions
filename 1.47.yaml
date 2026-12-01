@@ -674,7 +674,7 @@ extensions:
 - WSOAuth:
     Wikidata ID: Q117027185
     branch: master
-    commit: 53807414fea8bd978105c218ecd8cbaa97db48ff # v. 9.0.1
+    commit: 2893023028d5c0d167465a9a0707534795002772 # v. 9.1.0
     additional steps:
     - composer update
     - database update
