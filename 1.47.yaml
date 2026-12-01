@@ -28,7 +28,7 @@ extensions:
 - ApprovedRevs:
     Wikidata ID: Q21676333
     branch: master
-    commit: 2a34f062cbede494f07bf43b6edffc51c7619931 # v. 2.4.3
+    commit: 7aeb5c2d3f8ab720ea532b73e8c7d01e34b97d0a # v. 2.4.4
     additional steps:
     - database update
 - Arrays:
