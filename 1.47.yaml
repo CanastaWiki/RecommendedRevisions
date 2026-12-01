@@ -158,7 +158,8 @@ extensions:
     commit: 9050e6c3b8209ac7da3db045f553ec1296f4f1be
 - Description2:
     Wikidata ID: Q21677193
-    commit: 47ea4c992f2349fe06f65f965703b8d08a229d8e
+    branch: master
+    commit: 53132da96373447687179d36ae276c9debcca9cf # v. 0.5.0
 - Disambiguator:
     Wikidata ID: Q21677221
     commit: acedf78ff461595a8c765987bddba1a294d43595
@@ -315,7 +316,8 @@ extensions:
     commit: 7d0f37bfe3bad02069d0171a4b4831b808edf220
 - MagicNoCache:
     Wikidata ID: Q21677510
-    commit: 252722adc4e4269154b91c892128bef612c1d9ca
+    branch: master
+    commit: 5a152c76f35bf4bd930cabec84188fa7d053e954 # v. 1.7.0
 - Maps:
     Wikidata ID: Q21677553
     repository: https://github.com/ProfessionalWiki/Maps
