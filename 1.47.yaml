@@ -158,7 +158,8 @@ extensions:
     commit: 9050e6c3b8209ac7da3db045f553ec1296f4f1be
 - Description2:
     Wikidata ID: Q21677193
-    commit: 47ea4c992f2349fe06f65f965703b8d08a229d8e
+    branch: master
+    commit: 53132da96373447687179d36ae276c9debcca9cf # v. 0.5.0
 - Disambiguator:
     Wikidata ID: Q21677221
     commit: acedf78ff461595a8c765987bddba1a294d43595
