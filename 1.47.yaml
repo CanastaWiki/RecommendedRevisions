@@ -217,6 +217,7 @@ extensions:
     branch: master
     commit: 76e024a9cba18173f5e706e855ecc4cec1459b39 # v. 3.7.1
     additional steps:
+    - composer update
     - database update
 - FlexDiagrams:
     Wikidata ID: Q125545336
@@ -591,7 +592,7 @@ extensions:
     bundled: true
 - TitleIcon:
     Wikidata ID: Q21678880
-    commit: 2d7794fecbb9e5ae461991806f73f78cd2b4558e
+    commit: a16773459586b4f1a679b330a2732c420bab67fb # v. 6.4.0
 - TwoColConflict:
     Wikidata ID: Q26991353
     commit: 069967701827e01320ec474f2ce3602712ce752f
