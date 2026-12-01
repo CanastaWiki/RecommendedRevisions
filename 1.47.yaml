@@ -315,7 +315,8 @@ extensions:
     commit: 7d0f37bfe3bad02069d0171a4b4831b808edf220
 - MagicNoCache:
     Wikidata ID: Q21677510
-    commit: 252722adc4e4269154b91c892128bef612c1d9ca
+    branch: master
+    commit: 5a152c76f35bf4bd930cabec84188fa7d053e954 # v. 1.7.0
 - Maps:
     Wikidata ID: Q21677553
     repository: https://github.com/ProfessionalWiki/Maps
