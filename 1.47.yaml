@@ -190,6 +190,12 @@ extensions:
 - Editcount:
     Wikidata ID: Q21676209
     commit: 3817de3081dd77b717cfebe2c45c0d1efbf31ece
+- EditNotify:
+    Wikidata ID: Q25916618
+    branch: master
+    commit: 550b38696d882b0b98c359d982d6c8548ed752d5 # v. 1.2
+    required extensions:
+    - Echo
 - Elastica:
     Wikidata ID: Q21676277
     commit: 0b569d1423a4f0efab2e3684189a136cf474319d
@@ -355,6 +361,12 @@ extensions:
     commit: b69f4fa435954c725a37239368ef0e558cbfd3b9
     required extensions:
     - MinervaNeue
+- Moderation:
+    Wikidata ID: Q21677672
+    repository: https://github.com/edwardspec/mediawiki-moderation
+    commit: 181170eb4bd874f7c471ad6cf06f189676429ea5
+    additional steps:
+    - database update
 - MsUpload:
     Wikidata ID: Q21677697
     commit: 6e504d06403094e4ca31b9c4fbcf1ed81a23693a
@@ -665,6 +677,9 @@ extensions:
     - compiled_templates
     additional steps:
     - composer update
+- WikiChecker:
+    repository: https://github.com/naresh-kumar-babu/WikiChecker
+    commit: 5698853da40f5c0f2f1bfe793bb2586472bc5fd1
 - WikiEditor:
     Wikidata ID: Q21679226
     bundled: true
