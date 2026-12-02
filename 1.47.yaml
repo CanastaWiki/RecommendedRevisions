@@ -645,7 +645,7 @@ extensions:
 - WatchAnalytics:
     Wikidata ID: Q21679202
     branch: master
-    commit: 60e639b4d86f8fef01b832aec1be8d7602231925 # v. 4.5.3
+    commit: 2f96acb60abbe8fafcaf1703cb4186bd8f8690ca # v. 4.5.4
     additional steps:
     - database update
 - WhoIsWatching:
