@@ -110,7 +110,8 @@ extensions:
     commit: 68d3028a979248521dc01990bd5f416747f133cd
 - CommentStreams:
     Wikidata ID: Q25662100
-    commit: 75f1d1ccd3acc0bb9c43070dc4d954573e6e7cf5
+    branch: master
+    commit: 056c26105c798f67fd36553fd972906da85741fc # v. 9.2.0
     additional steps:
     - composer update
     - database update
@@ -175,7 +176,8 @@ extensions:
     commit: e4aab66cde2c00dccb76a3dac672392d72f9a568
 - DisplayTitle:
     Wikidata ID: Q27948979
-    commit: 606e6dc14d11faaeac5bc3dc73a78781eb32b84f
+    branch: master
+    commit: 6234bf0e841c7e6b135baf3e5ed44e14733dd6bc # v. 4.2.0
 - DynamicSidebar:
     Wikidata ID: Q21677391
     commit: 8286cbbe0514463113ec7e479f10766724f68ed5
@@ -401,7 +403,8 @@ extensions:
     commit: dae395f521ca125082cab9e7aecc37430e53d3a9
 - OpenIDConnect:
     Wikidata ID: Q21677911
-    commit: 3025baa2807d4345507ea2f5d660df68ce789651
+    branch: master
+    commit: 68f6a8c824a19e17363092ec3daadf8f9b0679eb # v. 8.4.0
     additional steps:
     - composer update
     - database update
@@ -432,7 +435,8 @@ extensions:
     bundled: true
 - PluggableAuth:
     Wikidata ID: Q21678089
-    commit: 9539213b2956de75817a1466a55b463e501e78b0
+    branch: master
+    commit: 297bc2fe0cce98b4c0ad6dde6bb6b97af84f029a # v. 7.6.0
 - Poem:
     Wikidata ID: Q21678065
     bundled: true
