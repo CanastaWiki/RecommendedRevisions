@@ -404,7 +404,7 @@ extensions:
 - OpenIDConnect:
     Wikidata ID: Q21677911
     branch: master
-    commit: 68f6a8c824a19e17363092ec3daadf8f9b0679eb # v. 8.4.0
+    commit: 52d4a14df27f9fa69ef6a6b42fe18733301356a6 # v. 8.5.0
     additional steps:
     - composer update
     - database update
@@ -436,7 +436,7 @@ extensions:
 - PluggableAuth:
     Wikidata ID: Q21678089
     branch: master
-    commit: 297bc2fe0cce98b4c0ad6dde6bb6b97af84f029a # v. 7.6.0
+    commit: 419ab33a07adbf791bbe28e75b06b0c7d088b7b7 # v. 7.6.1
 - Poem:
     Wikidata ID: Q21678065
     bundled: true
