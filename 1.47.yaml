@@ -111,7 +111,7 @@ extensions:
 - CommentStreams:
     Wikidata ID: Q25662100
     branch: master
-    commit: 66203d3bff46ac9cc8882cc387372ea28d09cd31 # v. 9.2.1
+    commit: a3b44c4a486b4e61b93731d2d54c89a73443f99c # v. 9.2.2
     additional steps:
     - composer update
     - database update
