@@ -24,6 +24,46 @@ import sys
 import tempfile
 
 
+def manifest_deps(mw_dir: str, name: str, name_map: dict, declared: list[str]) -> list[str]:
+    """
+    Add to the declared dependencies the extensions and skins that the
+    manifests require (requires.extensions / requires.skins), transitively,
+    dependencies first.
+    """
+    order: list[str] = []
+    seen: set[str] = {name}
+
+    def required_by(n: str) -> list[str]:
+        entry = name_map.get(n)
+        kind = entry["kind"] if entry else "extension"
+        subdir, manifest = (
+            ("extensions", "extension.json") if kind == "extension" else ("skins", "skin.json")
+        )
+        path = os.path.join(mw_dir, subdir, n, manifest)
+        try:
+            with open(path) as f:
+                requires = json.load(f).get("requires", {})
+        except (OSError, ValueError):
+            return []
+        if not isinstance(requires, dict):
+            return []
+        return list(requires.get("extensions", {})) + list(requires.get("skins", {}))
+
+    def visit(n: str) -> None:
+        if n in seen:
+            return
+        seen.add(n)
+        for dep in required_by(n):
+            visit(dep)
+        order.append(n)
+
+    for dep in declared:
+        visit(dep)
+    for dep in required_by(name):
+        visit(dep)
+    return order
+
+
 def vendor_autoload_line(target_dir: str, subdir: str, name: str) -> str | None:
     """
     Return a require_once line for the extension's own vendor/autoload.php
@@ -348,7 +388,9 @@ def main():
         print(f"{'=' * 60}")
 
         # ── Phase 1: Generate isolated LocalSettings ─────────────────
-        declared_deps = entry.get("declared_deps", [])
+        declared_deps = manifest_deps(
+            mw_dir, name, name_map, entry.get("declared_deps", [])
+        )
         print(f"  Dependencies: {declared_deps if declared_deps else '(none)'}")
 
         generate_isolated_localsettings(

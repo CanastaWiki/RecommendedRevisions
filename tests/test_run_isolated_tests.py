@@ -112,3 +112,33 @@ def test_no_vendor_no_autoload(tmp_path):
     _manifest(str(tmp_path / "extension.json"), {"name": "X"})
     assert run_isolated_tests.vendor_autoload_line(
         str(tmp_path), "extensions", "X") is None
+
+
+def test_manifest_deps_adds_required_extensions(tmp_path):
+    ext = tmp_path / "extensions"
+    _manifest(str(ext / "Thanks" / "extension.json"),
+              {"requires": {"extensions": {"Echo": "*"}}})
+    _manifest(str(ext / "Echo" / "extension.json"), {})
+    name_map = {"Thanks": {"name": "Thanks", "kind": "extension"},
+                "Echo": {"name": "Echo", "kind": "extension"}}
+    assert run_isolated_tests.manifest_deps(
+        str(tmp_path), "Thanks", name_map, []) == ["Echo"]
+
+
+def test_manifest_deps_transitive_and_declared(tmp_path):
+    ext = tmp_path / "extensions"
+    _manifest(str(ext / "DT" / "extension.json"),
+              {"requires": {"extensions": {"Linter": "*"}}})
+    _manifest(str(ext / "VE" / "extension.json"),
+              {"requires": {"extensions": {"Base": "*"}}})
+    _manifest(str(ext / "Linter" / "extension.json"), {})
+    _manifest(str(ext / "Base" / "extension.json"), {})
+    name_map = {n: {"name": n, "kind": "extension"}
+                for n in ("DT", "VE", "Linter", "Base")}
+    assert run_isolated_tests.manifest_deps(
+        str(tmp_path), "DT", name_map, ["VE"]) == ["Base", "VE", "Linter"]
+
+
+def test_manifest_deps_tolerates_missing_manifest(tmp_path):
+    assert run_isolated_tests.manifest_deps(
+        str(tmp_path), "X", {}, ["Y"]) == ["Y"]
