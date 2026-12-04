@@ -83,3 +83,32 @@ def test_runner_from_1_44_is_vendor_phpunit(tmp_path):
 
 def test_no_runner(tmp_path):
     assert run_isolated_tests.find_phpunit_runner(str(tmp_path)) is None
+
+
+def _manifest(path, data):
+    import json
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as f:
+        json.dump(data, f)
+
+
+def test_vendor_autoload_loaded_when_manifest_does_not(tmp_path):
+    _manifest(str(tmp_path / "extension.json"), {"name": "X"})
+    _touch(str(tmp_path / "vendor" / "autoload.php"))
+    assert run_isolated_tests.vendor_autoload_line(
+        str(tmp_path), "extensions", "X"
+    ) == 'require_once "$IP/extensions/X/vendor/autoload.php";'
+
+
+def test_vendor_autoload_left_to_manifest(tmp_path):
+    _manifest(str(tmp_path / "extension.json"),
+              {"name": "X", "load_composer_autoloader": True})
+    _touch(str(tmp_path / "vendor" / "autoload.php"))
+    assert run_isolated_tests.vendor_autoload_line(
+        str(tmp_path), "extensions", "X") is None
+
+
+def test_no_vendor_no_autoload(tmp_path):
+    _manifest(str(tmp_path / "extension.json"), {"name": "X"})
+    assert run_isolated_tests.vendor_autoload_line(
+        str(tmp_path), "extensions", "X") is None

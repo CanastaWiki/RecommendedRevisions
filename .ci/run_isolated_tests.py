@@ -24,6 +24,29 @@ import sys
 import tempfile
 
 
+def vendor_autoload_line(target_dir: str, subdir: str, name: str) -> str | None:
+    """
+    Return a require_once line for the extension's own vendor/autoload.php
+    when its manifest does not load it.
+
+    A site normally installs such an extension's composer requirements at
+    the root (composer.local.json); the CI installs them into the
+    extension's directory instead, so the isolated LocalSettings loads them.
+    """
+    if not os.path.isfile(os.path.join(target_dir, "vendor", "autoload.php")):
+        return None
+    for manifest in ("extension.json", "skin.json"):
+        path = os.path.join(target_dir, manifest)
+        if os.path.isfile(path):
+            try:
+                with open(path) as f:
+                    if json.load(f).get("load_composer_autoloader"):
+                        return None
+            except (OSError, ValueError):
+                pass
+    return f'require_once "$IP/{subdir}/{name}/vendor/autoload.php";'
+
+
 def generate_isolated_localsettings(
     base_config: str,
     extension: dict,
@@ -56,6 +79,12 @@ def generate_isolated_localsettings(
         if not os.path.isdir(target_dir):
             continue
 
+        autoload = vendor_autoload_line(
+            target_dir, "extensions" if kind == "extension" else "skins", dep_name
+        )
+        if autoload:
+            load_lines.append(autoload)
+
         if kind == "extension":
             if os.path.isfile(os.path.join(target_dir, "extension.json")):
                 load_lines.append(f"wfLoadExtension( '{dep_name}' );")
@@ -77,6 +106,11 @@ def generate_isolated_localsettings(
         if os.path.isdir(target_dir):
             fn = "wfLoadExtension" if kind == "extension" else "wfLoadSkin"
             ext_json = "extension.json" if kind == "extension" else "skin.json"
+            autoload = vendor_autoload_line(
+                target_dir, "extensions" if kind == "extension" else "skins", name
+            )
+            if autoload:
+                load_lines.append(autoload)
             if os.path.isfile(os.path.join(target_dir, ext_json)):
                 load_lines.append(f"{fn}( '{name}' );")
             elif os.path.isfile(os.path.join(target_dir, f"{name}.php")):
