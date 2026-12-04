@@ -401,9 +401,21 @@ def assign_batch(entry: dict) -> str:
 
 # ── Skip list loading ────────────────────────────────────────────────────────
 
-def load_skip_list(ci_dir: str) -> dict:
+def _applies(item: dict, mw_version: str | None) -> bool:
+    """An entry with mw_versions applies only to those MediaWiki versions."""
+    versions = item.get("mw_versions")
+    if not versions or mw_version is None:
+        return True
+    return mw_version in [str(v) for v in versions]
+
+
+def load_skip_list(ci_dir: str, mw_version: str | None = None) -> dict:
     """
     Load the categorized skip list from .ci/skip_list.yaml.
+
+    Entries with an mw_versions list apply only to those MediaWiki versions.
+    Several entries may name the same extension; their excluded test files
+    are combined.
 
     Returns a dict:
       {
@@ -432,11 +444,16 @@ def load_skip_list(ci_dir: str) -> dict:
 
     # Handle the new categorized format.
     for item in data.get("external_services", []):
-        result["external_services"].add(item["name"])
+        if _applies(item, mw_version):
+            result["external_services"].add(item["name"])
     for item in data.get("upstream_test_compat", []):
-        result["upstream_test_compat"].add(item["name"])
+        if _applies(item, mw_version):
+            result["upstream_test_compat"].add(item["name"])
     for item in data.get("partial_test_compat", []):
-        result["partial_test_compat"][item["name"]] = item.get("exclude_tests", [])
+        if _applies(item, mw_version):
+            result["partial_test_compat"].setdefault(item["name"], []).extend(
+                item.get("exclude_tests", [])
+            )
 
     # Backward compat: also handle the old flat "skip:" format.
     for item in data.get("skip", []):
@@ -643,7 +660,7 @@ def main():
             print(f"\n✅ All {manifest['total_entries']} entries have valid commits.")
             sys.exit(0)
 
-    skip_data = load_skip_list(ci_dir)
+    skip_data = load_skip_list(ci_dir, extract_mw_version(args.yaml_file))
     manifest = build_manifest(args.yaml_file, skip_data)
 
     # ── --validate ───────────────────────────────────────────────────────
