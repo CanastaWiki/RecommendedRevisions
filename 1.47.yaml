@@ -436,7 +436,7 @@ extensions:
 - PluggableAuth:
     Wikidata ID: Q21678089
     branch: master
-    commit: 3c738c5109c844dcdf7d8113be520b25d1f81c7e # v. 7.6.2
+    commit: f1dc4b94deb61cbaf938035cec7e192eacaa5706 # v. 7.6.3
 - Poem:
     Wikidata ID: Q21678065
     bundled: true
