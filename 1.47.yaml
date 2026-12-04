@@ -111,7 +111,7 @@ extensions:
 - CommentStreams:
     Wikidata ID: Q25662100
     branch: master
-    commit: 056c26105c798f67fd36553fd972906da85741fc # v. 9.2.0
+    commit: a3b44c4a486b4e61b93731d2d54c89a73443f99c # v. 9.2.2
     additional steps:
     - composer update
     - database update
@@ -404,7 +404,7 @@ extensions:
 - OpenIDConnect:
     Wikidata ID: Q21677911
     branch: master
-    commit: 52d4a14df27f9fa69ef6a6b42fe18733301356a6 # v. 8.5.0
+    commit: 46f0edd14d1b35968921b095afa7329e45824252 # v. 8.5.1
     additional steps:
     - composer update
     - database update
@@ -436,7 +436,7 @@ extensions:
 - PluggableAuth:
     Wikidata ID: Q21678089
     branch: master
-    commit: 419ab33a07adbf791bbe28e75b06b0c7d088b7b7 # v. 7.6.1
+    commit: f1dc4b94deb61cbaf938035cec7e192eacaa5706 # v. 7.6.3
 - Poem:
     Wikidata ID: Q21678065
     bundled: true
