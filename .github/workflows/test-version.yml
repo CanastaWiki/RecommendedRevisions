@@ -312,11 +312,16 @@ jobs:
                   elif step == "composer update":
                       if os.path.isfile(os.path.join(target_dir, "composer.json")):
                           print(f"  COMPOSER  {name}")
-                          subprocess.run(
+                          proc = subprocess.run(
                               ["composer", "update", "--no-interaction", "--no-progress",
                                "--prefer-dist", "--no-dev"],
-                              cwd=target_dir, capture_output=True, check=False,
+                              cwd=target_dir, capture_output=True, text=True, check=False,
                           )
+                          if proc.returncode != 0:
+                              output = (proc.stdout + proc.stderr).strip().split("\n")
+                              print(f"  ⚠️  composer update failed for {name}:")
+                              for line in output[-15:]:
+                                  print(f"      {line}")
                   elif step == "git submodule update":
                       print(f"  SUBMODULE {name}")
                       subprocess.run(
