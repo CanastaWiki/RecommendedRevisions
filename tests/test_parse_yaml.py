@@ -217,6 +217,24 @@ def test_load_skip_list_categorized(tmp_path):
     assert data["partial_test_compat"] == {"PageForms": ["tests/phpunit/integration/includes/PFHelperFormActionTest.php"]}
 
 
+def test_load_skip_list_version_specific(tmp_path):
+    ci_dir = _write_ci(tmp_path, (
+        "upstream_test_compat:\n"
+        "  - name: Moderation\n    reason: x\n    mw_versions: ['1.47']\n"
+        "  - name: Nuke\n    reason: y\n"
+        "partial_test_compat:\n"
+        "  - name: Cargo\n    reason: a\n    exclude_tests: [A.php]\n"
+        "  - name: Cargo\n    reason: b\n    mw_versions: ['1.47']\n"
+        "    exclude_tests: [B.php]\n"
+    ))
+    old = parse_yaml.load_skip_list(ci_dir, "1.43")
+    assert old["upstream_test_compat"] == {"Nuke"}
+    assert old["partial_test_compat"] == {"Cargo": ["A.php"]}
+    new = parse_yaml.load_skip_list(ci_dir, "1.47")
+    assert new["upstream_test_compat"] == {"Moderation", "Nuke"}
+    assert new["partial_test_compat"] == {"Cargo": ["A.php", "B.php"]}
+
+
 def test_load_skip_list_missing_file_returns_empty(tmp_path):
     data = parse_yaml.load_skip_list(str(tmp_path))
     assert data == {"external_services": set(), "upstream_test_compat": set(), "partial_test_compat": {}}

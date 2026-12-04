@@ -24,6 +24,69 @@ import sys
 import tempfile
 
 
+def manifest_deps(mw_dir: str, name: str, name_map: dict, declared: list[str]) -> list[str]:
+    """
+    Add to the declared dependencies the extensions and skins that the
+    manifests require (requires.extensions / requires.skins), transitively,
+    dependencies first.
+    """
+    order: list[str] = []
+    seen: set[str] = {name}
+
+    def required_by(n: str) -> list[str]:
+        entry = name_map.get(n)
+        kind = entry["kind"] if entry else "extension"
+        subdir, manifest = (
+            ("extensions", "extension.json") if kind == "extension" else ("skins", "skin.json")
+        )
+        path = os.path.join(mw_dir, subdir, n, manifest)
+        try:
+            with open(path) as f:
+                requires = json.load(f).get("requires", {})
+        except (OSError, ValueError):
+            return []
+        if not isinstance(requires, dict):
+            return []
+        return list(requires.get("extensions", {})) + list(requires.get("skins", {}))
+
+    def visit(n: str) -> None:
+        if n in seen:
+            return
+        seen.add(n)
+        for dep in required_by(n):
+            visit(dep)
+        order.append(n)
+
+    for dep in declared:
+        visit(dep)
+    for dep in required_by(name):
+        visit(dep)
+    return order
+
+
+def vendor_autoload_line(target_dir: str, subdir: str, name: str) -> str | None:
+    """
+    Return a require_once line for the extension's own vendor/autoload.php
+    when its manifest does not load it.
+
+    A site normally installs such an extension's composer requirements at
+    the root (composer.local.json); the CI installs them into the
+    extension's directory instead, so the isolated LocalSettings loads them.
+    """
+    if not os.path.isfile(os.path.join(target_dir, "vendor", "autoload.php")):
+        return None
+    for manifest in ("extension.json", "skin.json"):
+        path = os.path.join(target_dir, manifest)
+        if os.path.isfile(path):
+            try:
+                with open(path) as f:
+                    if json.load(f).get("load_composer_autoloader"):
+                        return None
+            except (OSError, ValueError):
+                pass
+    return f'require_once "$IP/{subdir}/{name}/vendor/autoload.php";'
+
+
 def generate_isolated_localsettings(
     base_config: str,
     extension: dict,
@@ -56,6 +119,12 @@ def generate_isolated_localsettings(
         if not os.path.isdir(target_dir):
             continue
 
+        autoload = vendor_autoload_line(
+            target_dir, "extensions" if kind == "extension" else "skins", dep_name
+        )
+        if autoload:
+            load_lines.append(autoload)
+
         if kind == "extension":
             if os.path.isfile(os.path.join(target_dir, "extension.json")):
                 load_lines.append(f"wfLoadExtension( '{dep_name}' );")
@@ -77,6 +146,11 @@ def generate_isolated_localsettings(
         if os.path.isdir(target_dir):
             fn = "wfLoadExtension" if kind == "extension" else "wfLoadSkin"
             ext_json = "extension.json" if kind == "extension" else "skin.json"
+            autoload = vendor_autoload_line(
+                target_dir, "extensions" if kind == "extension" else "skins", name
+            )
+            if autoload:
+                load_lines.append(autoload)
             if os.path.isfile(os.path.join(target_dir, ext_json)):
                 load_lines.append(f"{fn}( '{name}' );")
             elif os.path.isfile(os.path.join(target_dir, f"{name}.php")):
@@ -117,19 +191,28 @@ def run_load_test(mw_dir: str, name: str) -> tuple[bool, str]:
         return False, str(e)
 
 
-def run_db_update(mw_dir: str) -> bool:
-    """Run maintenance/run.php update --quick for the isolated config."""
+def run_db_update(mw_dir: str) -> tuple[bool, str]:
+    """
+    Run maintenance/run.php update --quick for the isolated config.
+
+    Returns (success, tail of the output on failure).
+    """
     try:
         result = subprocess.run(
             ["php", "maintenance/run.php", "update", "--quick"],
             cwd=mw_dir,
             capture_output=True,
             text=True,
-            timeout=120,
+            timeout=300,
         )
-        return result.returncode == 0
-    except Exception:
-        return False
+        if result.returncode == 0:
+            return True, ""
+        output = (result.stdout + result.stderr).strip().splitlines()
+        return False, "\n".join(output[-15:])
+    except subprocess.TimeoutExpired:
+        return False, "Timeout running update.php"
+    except Exception as e:
+        return False, str(e)
 
 
 def build_exclude_filter(exclude_files: list[str]) -> str:
@@ -154,15 +237,30 @@ def build_phpunit_command(
     """
     Build the PHPUnit command for an extension's test directory.
 
-    MediaWiki 1.43's phpunit.php runs PHPUnit 9's TextUI\\Command, which
-    accepts a single test path, so the whole test directory is always
-    passed and excluded files are left out with a --filter regex.
+    Both runners run PHPUnit 9, which accepts a single test path, so the
+    whole test directory is always passed and excluded files are left out
+    with a --filter regex.
     """
     cmd = ["php", phpunit_runner, "--log-junit", result_file]
     if exclude_files:
         cmd.extend(["--filter", build_exclude_filter(exclude_files)])
     cmd.append(test_dir)
     return cmd
+
+
+def find_phpunit_runner(mw_dir: str) -> str | None:
+    """
+    The PHPUnit entry point of the MediaWiki in mw_dir: tests/phpunit/phpunit.php
+    up to MediaWiki 1.43, vendor/bin/phpunit with a generated phpunit.xml from
+    1.44, which removed phpunit.php.  None if there is neither.
+    """
+    for runner in (
+        os.path.join(mw_dir, "tests", "phpunit", "phpunit.php"),
+        os.path.join(mw_dir, "vendor", "bin", "phpunit"),
+    ):
+        if os.path.isfile(runner):
+            return runner
+    return None
 
 
 def run_phpunit(
@@ -181,11 +279,29 @@ def run_phpunit(
 
     Returns a dict with status and details.
     """
-    phpunit_runner = os.path.join(mw_dir, "tests", "phpunit", "phpunit.php")
-    if not os.path.isfile(phpunit_runner):
+    phpunit_runner = find_phpunit_runner(mw_dir)
+    if phpunit_runner is None:
         return {"status": "error", "message": "No PHPUnit runner found"}
 
     try:
+        if phpunit_runner.endswith(os.path.join("vendor", "bin", "phpunit")):
+            # phpunit.xml names the bootstrap, and is generated from the
+            # loaded settings, which differ for each extension.
+            gen = subprocess.run(
+                ["php", os.path.join("tests", "phpunit", "generatePHPUnitConfig.php")],
+                cwd=mw_dir,
+                capture_output=True,
+                text=True,
+                timeout=timeout,
+            )
+            if gen.returncode != 0:
+                output = (gen.stdout + gen.stderr).strip()
+                return {
+                    "status": "error",
+                    "message": "Generating phpunit.xml failed: "
+                    + "\n".join(output.split("\n")[-10:]),
+                }
+
         cmd = build_phpunit_command(phpunit_runner, test_dir, result_file, exclude_files)
 
         proc = subprocess.run(
@@ -272,7 +388,9 @@ def main():
         print(f"{'=' * 60}")
 
         # ── Phase 1: Generate isolated LocalSettings ─────────────────
-        declared_deps = entry.get("declared_deps", [])
+        declared_deps = manifest_deps(
+            mw_dir, name, name_map, entry.get("declared_deps", [])
+        )
         print(f"  Dependencies: {declared_deps if declared_deps else '(none)'}")
 
         generate_isolated_localsettings(
@@ -281,7 +399,11 @@ def main():
 
         # ── Phase 2: Database update for isolated set ────────────────
         print(f"  Running database update...")
-        run_db_update(mw_dir)
+        update_ok, update_tail = run_db_update(mw_dir)
+        if not update_ok:
+            print("  ⚠️  Database update failed:")
+            for line in update_tail.splitlines():
+                print(f"    {line}")
 
         # ── Phase 3: Determine test disposition ──────────────────────
         base = os.path.join(
@@ -354,14 +476,16 @@ def main():
 
     if results["failed"]:
         print(f"\n  Failed: {', '.join(results['failed'])}")
+    if results["errored"]:
+        print(f"\n  Errored: {', '.join(results['errored'])}")
 
     # Write summary JSON.
     summary_path = os.path.join(results_dir, "summary.json")
     with open(summary_path, "w") as f:
         json.dump(results, f, indent=2)
 
-    # Exit with failure if any tests failed.
-    if results["failed"]:
+    # Exit with failure if any tests failed or could not run.
+    if results["failed"] or results["errored"]:
         sys.exit(1)
 
 
