@@ -177,7 +177,7 @@ extensions:
 - DisplayTitle:
     Wikidata ID: Q27948979
     branch: master
-    commit: 6168690cb97e3ffbef5054f1ccb6b3a1f91986a4 # v. 4.3.0
+    commit: 74dace64f617133cc73718f9747b41490853b278 # v. 4.4.0
 - DynamicSidebar:
     Wikidata ID: Q21677391
     commit: 8286cbbe0514463113ec7e479f10766724f68ed5
