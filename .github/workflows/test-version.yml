@@ -314,7 +314,7 @@ jobs:
                           print(f"  COMPOSER  {name}")
                           proc = subprocess.run(
                               ["composer", "update", "--no-interaction", "--no-progress",
-                               "--prefer-dist", "--no-dev"],
+                               "--prefer-dist", "--no-dev", "--no-security-blocking"],
                               cwd=target_dir, capture_output=True, text=True, check=False,
                           )
                           if proc.returncode != 0:

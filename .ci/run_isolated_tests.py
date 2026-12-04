@@ -117,19 +117,28 @@ def run_load_test(mw_dir: str, name: str) -> tuple[bool, str]:
         return False, str(e)
 
 
-def run_db_update(mw_dir: str) -> bool:
-    """Run maintenance/run.php update --quick for the isolated config."""
+def run_db_update(mw_dir: str) -> tuple[bool, str]:
+    """
+    Run maintenance/run.php update --quick for the isolated config.
+
+    Returns (success, tail of the output on failure).
+    """
     try:
         result = subprocess.run(
             ["php", "maintenance/run.php", "update", "--quick"],
             cwd=mw_dir,
             capture_output=True,
             text=True,
-            timeout=120,
+            timeout=300,
         )
-        return result.returncode == 0
-    except Exception:
-        return False
+        if result.returncode == 0:
+            return True, ""
+        output = (result.stdout + result.stderr).strip().splitlines()
+        return False, "\n".join(output[-15:])
+    except subprocess.TimeoutExpired:
+        return False, "Timeout running update.php"
+    except Exception as e:
+        return False, str(e)
 
 
 def build_exclude_filter(exclude_files: list[str]) -> str:
@@ -314,7 +323,11 @@ def main():
 
         # ── Phase 2: Database update for isolated set ────────────────
         print(f"  Running database update...")
-        run_db_update(mw_dir)
+        update_ok, update_tail = run_db_update(mw_dir)
+        if not update_ok:
+            print("  ⚠️  Database update failed:")
+            for line in update_tail.splitlines():
+                print(f"    {line}")
 
         # ── Phase 3: Determine test disposition ──────────────────────
         base = os.path.join(
