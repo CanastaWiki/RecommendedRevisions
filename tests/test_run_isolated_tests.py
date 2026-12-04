@@ -61,3 +61,25 @@ def test_filter_skips_excluded_classes_and_keeps_others():
     assert _matches(pattern, "OtherAudioHandlerTest::testX")
     assert _matches(pattern, "AudioHandlerTestCase::testX")
     assert _matches(pattern, "Foo::testAudioHandlerTest")
+
+
+def _touch(path):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    open(path, "w").close()
+
+
+def test_runner_up_to_1_43_is_phpunit_php(tmp_path):
+    _touch(str(tmp_path / "tests" / "phpunit" / "phpunit.php"))
+    _touch(str(tmp_path / "vendor" / "bin" / "phpunit"))
+    assert run_isolated_tests.find_phpunit_runner(str(tmp_path)) == str(
+        tmp_path / "tests" / "phpunit" / "phpunit.php")
+
+
+def test_runner_from_1_44_is_vendor_phpunit(tmp_path):
+    _touch(str(tmp_path / "vendor" / "bin" / "phpunit"))
+    assert run_isolated_tests.find_phpunit_runner(str(tmp_path)) == str(
+        tmp_path / "vendor" / "bin" / "phpunit")
+
+
+def test_no_runner(tmp_path):
+    assert run_isolated_tests.find_phpunit_runner(str(tmp_path)) is None

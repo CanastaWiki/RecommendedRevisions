@@ -154,15 +154,30 @@ def build_phpunit_command(
     """
     Build the PHPUnit command for an extension's test directory.
 
-    MediaWiki 1.43's phpunit.php runs PHPUnit 9's TextUI\\Command, which
-    accepts a single test path, so the whole test directory is always
-    passed and excluded files are left out with a --filter regex.
+    Both runners run PHPUnit 9, which accepts a single test path, so the
+    whole test directory is always passed and excluded files are left out
+    with a --filter regex.
     """
     cmd = ["php", phpunit_runner, "--log-junit", result_file]
     if exclude_files:
         cmd.extend(["--filter", build_exclude_filter(exclude_files)])
     cmd.append(test_dir)
     return cmd
+
+
+def find_phpunit_runner(mw_dir: str) -> str | None:
+    """
+    The PHPUnit entry point of the MediaWiki in mw_dir: tests/phpunit/phpunit.php
+    up to MediaWiki 1.43, vendor/bin/phpunit with a generated phpunit.xml from
+    1.44, which removed phpunit.php.  None if there is neither.
+    """
+    for runner in (
+        os.path.join(mw_dir, "tests", "phpunit", "phpunit.php"),
+        os.path.join(mw_dir, "vendor", "bin", "phpunit"),
+    ):
+        if os.path.isfile(runner):
+            return runner
+    return None
 
 
 def run_phpunit(
@@ -181,11 +196,29 @@ def run_phpunit(
 
     Returns a dict with status and details.
     """
-    phpunit_runner = os.path.join(mw_dir, "tests", "phpunit", "phpunit.php")
-    if not os.path.isfile(phpunit_runner):
+    phpunit_runner = find_phpunit_runner(mw_dir)
+    if phpunit_runner is None:
         return {"status": "error", "message": "No PHPUnit runner found"}
 
     try:
+        if phpunit_runner.endswith(os.path.join("vendor", "bin", "phpunit")):
+            # phpunit.xml names the bootstrap, and is generated from the
+            # loaded settings, which differ for each extension.
+            gen = subprocess.run(
+                ["php", os.path.join("tests", "phpunit", "generatePHPUnitConfig.php")],
+                cwd=mw_dir,
+                capture_output=True,
+                text=True,
+                timeout=timeout,
+            )
+            if gen.returncode != 0:
+                output = (gen.stdout + gen.stderr).strip()
+                return {
+                    "status": "error",
+                    "message": "Generating phpunit.xml failed: "
+                    + "\n".join(output.split("\n")[-10:]),
+                }
+
         cmd = build_phpunit_command(phpunit_runner, test_dir, result_file, exclude_files)
 
         proc = subprocess.run(
@@ -354,14 +387,16 @@ def main():
 
     if results["failed"]:
         print(f"\n  Failed: {', '.join(results['failed'])}")
+    if results["errored"]:
+        print(f"\n  Errored: {', '.join(results['errored'])}")
 
     # Write summary JSON.
     summary_path = os.path.join(results_dir, "summary.json")
     with open(summary_path, "w") as f:
         json.dump(results, f, indent=2)
 
-    # Exit with failure if any tests failed.
-    if results["failed"]:
+    # Exit with failure if any tests failed or could not run.
+    if results["failed"] or results["errored"]:
         sys.exit(1)
 
 
