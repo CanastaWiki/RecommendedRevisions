@@ -173,6 +173,14 @@ jobs:
           mkdir -p /tmp/mediawiki
           curl -sL "${MW_DOWNLOAD_URL}" | tar xz --strip-components=1 -C /tmp/mediawiki
 
+          # From MediaWiki 1.44 the tests run through a phpunit.xml generated
+          # from phpunit.xml.template, which the release tarball leaves out.
+          # Take it from the release's tag.
+          if [ ! -f /tmp/mediawiki/tests/phpunit/phpunit.php ] && [ ! -f /tmp/mediawiki/phpunit.xml.template ]; then
+            curl -sSfL -o /tmp/mediawiki/phpunit.xml.template \
+              "https://raw.githubusercontent.com/wikimedia/mediawiki/${MW_MAJOR_MINOR}.0/phpunit.xml.template"
+          fi
+
           # Install development dependencies (needed for PHPUnit mocks/testing).
           echo "Installing MediaWiki dev dependencies..."
           cd /tmp/mediawiki
