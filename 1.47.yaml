@@ -37,7 +37,7 @@ extensions:
 - AWS:
     Wikidata ID: Q21676069
     repository: https://github.com/edwardspec/mediawiki-aws-s3
-    commit: 7bfe15debbb3c4247fd0b62a9cdbde94484ed7f2 # v. 0.14.0
+    commit: eba79d9be792b545ca1dcde261318a1a83e4b90c
     additional steps:
     - composer update
 - Babel:
