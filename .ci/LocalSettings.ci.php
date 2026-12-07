@@ -52,6 +52,11 @@ $wgCacheDirectory = false;
 $wgObjectCaches[CACHE_DB] = [ 'class' => SqlBagOStuff::class ];
 $wgJobRunRate = 0;
 
+# ── Throttles (as in MediaWiki's DevelopmentSettings.php, which Wikimedia CI loads)
+
+$wgTempAccountCreationThrottle = [];
+$wgTempAccountNameAcquisitionThrottle = [];
+
 # ── Permissions (allow install script to run update.php) ─────────────────────
 
 $wgGroupPermissions['*']['read'] = true;
