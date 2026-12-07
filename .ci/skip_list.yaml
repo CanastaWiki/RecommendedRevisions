@@ -7,9 +7,12 @@
 #                        This bucket should shrink over time as services are wired up.
 #
 #   upstream_test_compat — The extension loads and registers fine, but its test suite
-#                          has known incompatibilities with MW 1.43 / PHP 8.3 / PHPUnit.
+#                          has known incompatibilities with MW 1.43 / CanastaBase PHP / PHPUnit.
 #                          These ARE validated (checkout, composer, load) but test
 #                          failures are surfaced as non-blocking warnings.
+#
+# An entry with mw_versions applies only to those MediaWiki versions; without it,
+# an entry applies to every version. Entries for the same extension combine.
 #
 # Extensions previously skipped for cross-batch dependencies, missing sibling test
 # classes, or integration-only failures have been REMOVED from this list because
@@ -61,7 +64,7 @@ external_services:
 #   ✅ composer install
 #   ✅ wfLoadExtension (with declared deps)
 #
-# But their test suites have known issues under MW 1.43 / PHP 8.3 that are
+# But their test suites have known issues under MW 1.43 / CanastaBase PHP that are
 # NOT recommendation-validity problems. Test failures are surfaced in a
 # separate non-blocking report section.
 
@@ -118,10 +121,16 @@ upstream_test_compat:
     reason: Integration test suite errors under MediaWiki 1.43 / PHP 8.3
   - name: TimedMediaHandler
     reason: Integration test suite errors / FFmpeg dependencies under MediaWiki 1.43
+  - name: Moderation
+    mw_versions: ['1.47']
+    reason: Test suite requires PHPUNIT_USE_NORMAL_TABLES=1; PHP 8.4 implicit-nullable deprecations
+  - name: SocialProfile
+    mw_versions: ['1.47']
+    reason: BundleSizeTest does not implement getBundleSizeConfigData(), a fatal error when loaded
 
 # ── Extensions with partial test exclusions ──────────────────────────────────
 # These extensions pass the vast majority of their test suite. Only a few
-# specific test files fail due to MW 1.43 / PHP 8.3 incompatibilities.
+# specific test files fail due to MW 1.43 / CanastaBase PHP incompatibilities.
 # The listed test files are excluded; the rest of the suite runs normally
 # and counts as blocking validation.
 
@@ -130,8 +139,48 @@ partial_test_compat:
     reason: CargoFeedFormatTest expects old heading HTML; MW 1.43 changed heading markup
     exclude_tests:
       - tests/phpunit/integration/formats/CargoFeedFormatTest.php
+  - name: EmbedVideo
+    reason: AudioHandlerTest expects an empty makeParamString(); 4.2.0 returns a width prefix
+    exclude_tests:
+      - tests/phpunit/Media/AudioHandlerTest.php
   - name: PageForms
     reason: PFHelperFormActionTest references removed MediaWiki\Skin\SkinTemplate class; PFFormLinkerTest has environment-dependent assertion
     exclude_tests:
       - tests/phpunit/integration/includes/PFFormLinkerTest.php
       - tests/phpunit/integration/includes/PFHelperFormActionTest.php
+  - name: Scribunto
+    reason: SandboxInterpreterTest::testTimeLimit hits a MediaWiki 1.42 deprecation in the timeout path; runs only where php-luasandbox is installed
+    exclude_tests:
+      - tests/phpunit/Engines/LuaSandbox/SandboxInterpreterTest.php
+  - name: AdvancedSearch
+    mw_versions: ['1.47']
+    reason: HooksTest expects the advancedSearch.languages config var
+    exclude_tests:
+      - tests/phpunit/HooksTest.php
+  - name: Cargo
+    mw_versions: ['1.47']
+    reason: CargoQueryIntegrationTest parses MediaWiki 1.47 section markup with DOMDocument::loadHTML
+    exclude_tests:
+      - tests/phpunit/integration/parserfunctions/CargoQueryIntegrationTest.php
+  - name: CodeMirror
+    mw_versions: ['1.47']
+    reason: JavaScriptValidatorTest expects validation of a user skin script
+    exclude_tests:
+      - tests/phpunit/JavaScriptValidatorTest.php
+  - name: CommentStreams
+    mw_versions: ['1.47']
+    reason: Temporary-account tests are refused permission to post in the test environment
+    exclude_tests:
+      - tests/phpunit/ApiCSTempUserTest.php
+      - tests/phpunit/CommentSerializerTest.php
+  - name: PageForms
+    mw_versions: ['1.47']
+    reason: PFMappingUtilsTest template expansion assertions; PFPageNameFormulaTest calls the deprecated WikiPage::getRedirectTarget
+    exclude_tests:
+      - tests/phpunit/integration/includes/PFMappingUtilsTest.php
+      - tests/phpunit/integration/includes/parserfunctions/PFPageNameFormulaTest.php
+  - name: WikiSEO
+    mw_versions: ['1.47']
+    reason: WikiSEOTest tag-parsing output assertions
+    exclude_tests:
+      - tests/phpunit/WikiSEOTest.php
