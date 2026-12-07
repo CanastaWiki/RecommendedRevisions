@@ -31,6 +31,9 @@ jobs:
   parse:
     name: Parse & Validate Commits
     runs-on: ubuntu-latest
+    # Longer than the 600 s validate_commits budget, so the script reports
+    # an overrun itself before the runner stops the job
+    timeout-minutes: 15
     outputs:
       matrix: ${{ steps.parse.outputs.matrix }}
       coexistence_matrix: ${{ steps.coexistence.outputs.matrix }}
