@@ -75,26 +75,16 @@ upstream_test_compat:
     reason: Deprecated dynamic property creation under PHP 8.3
   - name: MediaUploader
     reason: Deprecated warning treated as fatal error under PHPUnit
-  - name: Nuke
-    reason: Deprecated/warnings raised as errors on strict PHPUnit
   - name: DiscussionTools
     reason: ApiParseDiscussionToolsTest suite failures under MediaWiki 1.43
-  - name: Thanks
-    reason: Integration SpecialLogTest suite failures
   - name: Babel
     reason: Requires CommunityConfiguration test classes not available in isolation
-  - name: CheckUser
-    reason: Integration test suite errors under MW 1.43
-  - name: CreateRedirect
-    reason: Integration test suite errors under MW 1.43
   - name: MassMessage
     reason: Integration list content edit test suite failure (user/group permission issues)
   - name: TemplateStyles
     reason: Integration CSS sanitization assertion failure under MediaWiki 1.43
   - name: UploadWizard
     reason: Registration conflict on wgUploadWizardConfig under MediaWiki 1.43
-  - name: AbuseFilter
-    reason: Integration test suite errors under MW 1.43
   - name: MinervaNeue
     reason: Integration test suite failures under MediaWiki 1.43
   - name: SemanticCompoundQueries
@@ -178,3 +168,35 @@ partial_test_compat:
     reason: WikiSEOTest tag-parsing output assertions
     exclude_tests:
       - tests/phpunit/WikiSEOTest.php
+  - name: AbuseFilter
+    mw_versions: ['1.43']
+    reason: ConfirmEditHandlerTest and PurgeOldLogIPDataTest throw "Tracking is already enabled"; ProtectedVarsAccessLoggerTest needs CheckUser's TemporaryAccountLogger class
+    exclude_tests:
+      - tests/phpunit/integration/Hooks/ConfirmEditHandlerTest.php
+      - tests/phpunit/integration/Maintenance/PurgeOldLogIPDataTest.php
+      - tests/phpunit/integration/ProtectedVarsAccessLoggerTest.php
+  - name: AbuseFilter
+    mw_versions: ['1.47']
+    reason: SpecialAbuseFilterTest::testExecuteForFilterEditSuccessMessage doesn't find the success message in the page HTML
+    exclude_tests:
+      - tests/phpunit/integration/Special/SpecialAbuseFilterTest.php
+  - name: CheckUser
+    reason: SpecialCheckUserTest and SpecialInvestigateTest page HTML assertions fail
+    exclude_tests:
+      - tests/phpunit/integration/CheckUser/SpecialCheckUserTest.php
+      - tests/phpunit/integration/Investigate/SpecialInvestigateTest.php
+  - name: CheckUser
+    mw_versions: ['1.47']
+    reason: SpecialIPContributionsTest::testLinksToHelpPage finds no help link; LocalBlockCheckTest::testGetBlockedUserIdsBlockChecks returns different user IDs
+    exclude_tests:
+      - tests/phpunit/integration/IPContributions/SpecialIPContributionsTest.php
+      - tests/phpunit/integration/SuggestedInvestigations/BlockChecks/LocalBlockCheckTest.php
+  - name: CreateRedirect
+    reason: SpecialCreateRedirectTest throws PermissionsError, because LocalSettings.ci.php doesn't let anonymous users edit
+    exclude_tests:
+      - tests/phpunit/SpecialCreateRedirectTest.php
+  - name: Thanks
+    mw_versions: ['1.43']
+    reason: ThanksSpecialLogTest::testDoNotShowThanksLinkToTempUsersOnSpecialLog fails to create a temporary account (CreateStatus::getUser() returns null)
+    exclude_tests:
+      - tests/phpunit/integration/ThanksSpecialLogTest.php
