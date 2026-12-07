@@ -167,12 +167,6 @@ partial_test_compat:
     reason: JavaScriptValidatorTest expects validation of a user skin script
     exclude_tests:
       - tests/phpunit/JavaScriptValidatorTest.php
-  - name: CommentStreams
-    mw_versions: ['1.47']
-    reason: Temporary-account tests are refused permission to post in the test environment
-    exclude_tests:
-      - tests/phpunit/ApiCSTempUserTest.php
-      - tests/phpunit/CommentSerializerTest.php
   - name: PageForms
     mw_versions: ['1.47']
     reason: PFMappingUtilsTest template expansion assertions; PFPageNameFormulaTest calls the deprecated WikiPage::getRedirectTarget
