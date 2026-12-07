@@ -610,7 +610,8 @@ extensions:
     bundled: true
 - TitleIcon:
     Wikidata ID: Q21678880
-    commit: a16773459586b4f1a679b330a2732c420bab67fb # v. 6.4.0
+    branch: master
+    commit: 1244b46c4be8985536c7b04bee4ffc5cefc7eb12 # v. 6.4.0
 - TwoColConflict:
     Wikidata ID: Q26991353
     commit: 069967701827e01320ec474f2ce3602712ce752f
