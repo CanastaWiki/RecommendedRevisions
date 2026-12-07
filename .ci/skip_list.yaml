@@ -75,26 +75,16 @@ upstream_test_compat:
     reason: Deprecated dynamic property creation under PHP 8.3
   - name: MediaUploader
     reason: Deprecated warning treated as fatal error under PHPUnit
-  - name: Nuke
-    reason: Deprecated/warnings raised as errors on strict PHPUnit
   - name: DiscussionTools
     reason: ApiParseDiscussionToolsTest suite failures under MediaWiki 1.43
-  - name: Thanks
-    reason: Integration SpecialLogTest suite failures
   - name: Babel
     reason: Requires CommunityConfiguration test classes not available in isolation
-  - name: CheckUser
-    reason: Integration test suite errors under MW 1.43
-  - name: CreateRedirect
-    reason: Integration test suite errors under MW 1.43
   - name: MassMessage
     reason: Integration list content edit test suite failure (user/group permission issues)
   - name: TemplateStyles
     reason: Integration CSS sanitization assertion failure under MediaWiki 1.43
   - name: UploadWizard
     reason: Registration conflict on wgUploadWizardConfig under MediaWiki 1.43
-  - name: AbuseFilter
-    reason: Integration test suite errors under MW 1.43
   - name: MinervaNeue
     reason: Integration test suite failures under MediaWiki 1.43
   - name: SemanticCompoundQueries
