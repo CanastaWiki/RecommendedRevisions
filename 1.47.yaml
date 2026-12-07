@@ -110,8 +110,7 @@ extensions:
     commit: 68d3028a979248521dc01990bd5f416747f133cd
 - CommentStreams:
     Wikidata ID: Q25662100
-    branch: master
-    commit: a3b44c4a486b4e61b93731d2d54c89a73443f99c # v. 9.2.2
+    commit: 0c2c19ad6bbecd7291807219c30cb19cdb9e9bf6 # v. 10.0.0
     additional steps:
     - composer update
     - database update
@@ -404,7 +403,7 @@ extensions:
 - OpenIDConnect:
     Wikidata ID: Q21677911
     branch: master
-    commit: 46f0edd14d1b35968921b095afa7329e45824252 # v. 8.5.1
+    commit: bdcc2a465387f95a5cf15b45e8c2cccebcf98860 # v. 8.5.2
     additional steps:
     - composer update
     - database update
@@ -436,7 +435,7 @@ extensions:
 - PluggableAuth:
     Wikidata ID: Q21678089
     branch: master
-    commit: f1dc4b94deb61cbaf938035cec7e192eacaa5706 # v. 7.6.3
+    commit: 9819cb8b6a70a22ea71f86b5f5390ee58c109b24 # v. 7.6.4
 - Poem:
     Wikidata ID: Q21678065
     bundled: true
@@ -610,7 +609,8 @@ extensions:
     bundled: true
 - TitleIcon:
     Wikidata ID: Q21678880
-    commit: a16773459586b4f1a679b330a2732c420bab67fb # v. 6.4.0
+    branch: master
+    commit: 1244b46c4be8985536c7b04bee4ffc5cefc7eb12 # v. 6.4.0
 - TwoColConflict:
     Wikidata ID: Q26991353
     commit: 069967701827e01320ec474f2ce3602712ce752f
