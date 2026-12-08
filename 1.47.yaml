@@ -647,7 +647,7 @@ extensions:
 - VEForAll:
     Wikidata ID: Q51067113
     branch: master
-    commit: e78bcde46752b598186dc0921454c205dd6aea54 # v. 0.8.1
+    commit: 635cb51d1fe5cc55d856f965e174f4206114d5cf # v. 0.8.2
     required extensions:
     - VisualEditor
 - VisualEditor:
