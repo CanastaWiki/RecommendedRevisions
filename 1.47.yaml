@@ -416,7 +416,7 @@ extensions:
 - PageForms:
     Wikidata ID: Q21678466
     branch: master
-    commit: 88ad8f1805a11bb1c693ddd9e5311b059593344f # v. 6.0.11
+    commit: 95bd2e48c6d8d8b265924c83ccd022ba8d2704bb # v. 6.1
 - PageImages:
     Wikidata ID: Q21677945
     bundled: true
