@@ -288,11 +288,9 @@ extensions:
     commit: 2633157aac3f02391554b5f3549ad8b67ca8d2a7
     additional steps:
     - database update
-# Lingo does not work on MediaWiki 1.47 yet; restore this entry once it is
-# fixed upstream.
-# - Lingo:
-#     Wikidata ID: Q21677266
-#     commit: 43f94bb15b07bba11e490237478b386d35f9b4fb
+- Lingo:
+    Wikidata ID: Q21677266
+    commit: b5bf6a9a124f9eaf563edb81ccd8cd955b9bee80
 - LinkSuggest:
     Wikidata ID: Q21677268
     commit: 5a2a33e13695a9a249682be70723d6b39d233626
