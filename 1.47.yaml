@@ -230,7 +230,7 @@ extensions:
 - FlexDiagrams:
     Wikidata ID: Q125545336
     branch: master
-    commit: df5c82fea7d2b20640dbfdb8b3c83bb8e9e20b2b # v. 1.0
+    commit: 054ed69694b9f28b6fd49f558eca0ee53fc53e8e # v. 1.0.1
 - Gadgets:
     Wikidata ID: Q21676981
     bundled: true
