@@ -68,7 +68,7 @@ extensions:
 - Cargo:
     Wikidata ID: Q21676223
     branch: master
-    commit: b3cc797aa8a1575f7ce4a7c5b0a1979698d582f5 # v. 3.9.4
+    commit: 3e2163e73ece17963d25feeff79bd27db499381f # v. 3.9.6
     additional steps:
     - database update
 - CategoryTree:
@@ -230,7 +230,7 @@ extensions:
 - FlexDiagrams:
     Wikidata ID: Q125545336
     branch: master
-    commit: df5c82fea7d2b20640dbfdb8b3c83bb8e9e20b2b # v. 1.0
+    commit: ca94c44df8afd487b6d40b998c76320f20cb05a9 # v. 1.0.2
 - Gadgets:
     Wikidata ID: Q21676981
     bundled: true
