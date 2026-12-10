@@ -85,7 +85,7 @@ extensions:
     - database update
 - CirrusSearch:
     Wikidata ID: Q21676498
-    commit: 1a01ae51dee3b217bee2287186c3833d3d839c1f
+    commit: 298901a330ff84cbf504a9a3ef619c34987ed935
     additional steps:
     - composer update
 - Cite:
@@ -223,7 +223,7 @@ extensions:
 - ExternalData:
     Wikidata ID: Q21676576
     branch: master
-    commit: 76e024a9cba18173f5e706e855ecc4cec1459b39 # v. 3.7.1
+    commit: 579dd1565a71afbb2fab3f003a60eaa1af673600 # v. 3.7.2
     additional steps:
     - composer update
     - database update
@@ -538,7 +538,7 @@ extensions:
 - SimpleBatchUpload:
     Wikidata ID: Q25816436
     repository: https://github.com/ProfessionalWiki/SimpleBatchUpload
-    commit: 7aa3549b0d555bbae027b06d05ac3eaef01b57cb # v. 4.0.0
+    commit: a4d7e419a08688fa27922144903505d3598988af # v. 4.0.1
 - SimpleChanges:
     Wikidata ID: Q21678599
     commit: 48d1f1e666386f8f2e5a1ef661dbad737cc67c66
@@ -598,7 +598,7 @@ extensions:
     bundled: true
 - TimedMediaHandler:
     Wikidata ID: Q21678857
-    commit: 4581c1a6a9da44aec8ed71443727dbb7f324e6d8
+    commit: dd698afcdbefe1f15581870ddbcca5ae02a9f887
     additional steps:
     - composer update
     - database update
