@@ -53,13 +53,13 @@ extensions:
 - Bootstrap:
     Wikidata ID: Q21676802
     repository: https://github.com/ProfessionalWiki/Bootstrap
-    commit: acf51a4cc66e49994c9f2c11e5de578615667ac6 # v. 6.0.0
+    commit: 3c4809c726aa556a7e076081b6e2f9fbc34d7808 # v. 6.0.1
     additional steps:
     - composer update
 - BootstrapComponents:
     Wikidata ID: Q47528699
     repository: https://github.com/oetterer/BootstrapComponents
-    commit: f55c34d50115743856bb3b0f67f6faaa66283c58 # v. 6.1.1
+    commit: 365fb253ca5e004fa17f3ab7004ddb62d7dc1b75 # v. 6.1.2
     required extensions:
     - Bootstrap
 - BreadCrumbs2:
@@ -213,7 +213,7 @@ extensions:
 - EmbedVideo:
     Wikidata ID: Q123153544
     repository: https://github.com/StarCitizenWiki/mediawiki-extensions-EmbedVideo
-    commit: d0aa2a3245c1308362b2ce77df1f6bb3e2bf6579 # v. 4.2.0
+    commit: 34d1e95f22bbc50723968dd0700b6672d75f6106 # v. 4.3.0
 - EventLogging:
     Wikidata ID: Q21676443
     commit: 0f3dd3185230ae9509c3d3952217c730d99f4b19
@@ -276,7 +276,7 @@ extensions:
     - PluggableAuth
 - LabeledSectionTransclusion:
     Wikidata ID: Q51882461
-    commit: c02daf4d541fda9ef6e9518cbaad6c4d5a2be2a8
+    commit: 6d1cb8dc274b4c33229697316cf27034b1ebeea5
 - LDAPAuthentication2:
     Wikidata ID: Q59419025
     commit: 700877ceb5b7721776623151fef0c6b56b685732
@@ -326,7 +326,7 @@ extensions:
 - Maps:
     Wikidata ID: Q21677553
     repository: https://github.com/ProfessionalWiki/Maps
-    commit: 27b87f461dfbb178b637da02101a127e323e8101 # v. 15.0.1
+    commit: 2bd7d7ddeba2e7af6f39f29d2f2bd9782d164db6 # v. 15.1.0
     additional steps:
     - composer update
 - MassMessage:
@@ -492,13 +492,13 @@ extensions:
 - SemanticDependencyUpdater:
     Wikidata ID: Q25652137
     repository: https://github.com/gesinn-it/SemanticDependencyUpdater
-    commit: cb3736cae6003e4b804a8c93098a4d3ec3ba0fe1 # v. 5.1.0
+    commit: 2c27ac1a178f87800a42bd76c26ff1b258826440 # v. 5.2.1
     required extensions:
     - SemanticMediaWiki
 - SemanticDrilldown:
     Wikidata ID: Q21678469
     repository: https://github.com/SemanticMediaWiki/SemanticDrilldown
-    commit: 10e77b60fb505cbfefe97c6d6dafbc903d6d456c # v. 5.0.2
+    commit: abacd7660bba724b38698a8769cd6cde51522da7 # v. 5.1.0
     required extensions:
     - SemanticMediaWiki
 - SemanticExtraSpecialProperties:
@@ -517,7 +517,7 @@ extensions:
 - SemanticResultFormats:
     Wikidata ID: Q21678508
     repository: https://github.com/SemanticMediaWiki/SemanticResultFormats
-    commit: de187b20804692e4202f129a0df69fd4b082d4bc # v. 6.0.1
+    commit: 7c91f61d3cf54fa377de74f69fdb59e03ad52774 # v. 6.0.2
     additional steps:
     - composer update
     required extensions:
@@ -545,7 +545,7 @@ extensions:
 - SimpleMathJax:
     Wikidata ID: Q21678600
     repository: https://github.com/jmnote/SimpleMathJax
-    commit: 882db4ed78ffade46ef29d0ff93caf020a9cb671 # v. 1.0.1
+    commit: 6368a5a00604605567b530933d9ae2a3658f734b # v. 1.2.2
 - SkinPerPage:
     Wikidata ID: Q21678617
     commit: 89cc4374636613d4bd0e23dbda703c2cd7e22c93
@@ -581,7 +581,7 @@ extensions:
 - TemplateStylesExtender:
     Wikidata ID: Q124315076
     repository: https://github.com/octfx/mediawiki-extensions-TemplateStylesExtender
-    commit: 3fe48353290c0d64fa5f172970dc0844a0c2be9e # v. 3.0.0
+    commit: 9bd7ccdff5a3eb6282c60f95bc8977112cb72a6d # v. 3.1.0
     required extensions:
     - TemplateStyles
 - TemplateWizard:
@@ -703,7 +703,7 @@ skins:
 - chameleon:
     Wikidata ID: Q22712965
     repository: https://github.com/ProfessionalWiki/chameleon
-    commit: 88aad951c96e65604bb73e530bee596de8278264 # v. 6.0.1
+    commit: 7d789ebb9a81b8230e566671e8e1674264c54f60 # v. 6.0.2
     additional steps:
     - composer update
     required extensions:
