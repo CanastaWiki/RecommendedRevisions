@@ -240,6 +240,10 @@ extensions:
 - HeaderTabs:
     Wikidata ID: Q21676903
     commit: bcb060829c5d643e746921641ea5dbd5a84f35f4
+- HideSidebar:
+    repository: https://github.com/mywikis/HideSidebar
+    branch: main
+    commit: 3353a9ef52029423ccc4cf77947a5b2435a3db86 # v. 2.1.1
 - HTMLTags:
     Wikidata ID: Q21676978
     branch: master
