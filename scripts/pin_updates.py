@@ -42,10 +42,12 @@ MW_CORE_REPO = "https://gerrit.wikimedia.org/r/mediawiki/core"
 # GitHub caps issue bodies at 65,536 characters.
 MAX_BODY_CHARS = 64000
 
+# Section key, heading and whether its entries start ticked. "{branches}" is
+# filled in with the branches the section's entries track.
 SECTIONS = [
-    ("maintenance", "Maintenance branch updates", True),
     ("release", "New releases", True),
-    ("untagged", "Untagged changes", True),
+    ("maintenance", "{branches} backports", True),
+    ("untagged", "Untagged {branches} branch updates", False),
     ("major", "Major version bumps", False),
 ]
 
@@ -117,6 +119,11 @@ def without_housekeeping(path: str, data: dict) -> dict:
 def only_housekeeping_changed(path: str, before: dict, after: dict) -> bool:
     """True when two versions of the file differ in housekeeping fields only."""
     return without_housekeeping(path, before) == without_housekeeping(path, after)
+
+
+def is_release_tag(tag: str) -> bool:
+    """A stable version tag, not a prerelease or a REL1_xx branch-point tag."""
+    return parse_version(tag) is not None and not PRERELEASE.search(tag)
 
 
 def parse_version(text: str | None) -> tuple[int, ...] | None:
@@ -257,7 +264,7 @@ class Repo:
 
     def exact_tag(self, rev: str) -> str | None:
         tags = self.out("tag", "--points-at", rev).split()
-        stable = [t for t in tags if not PRERELEASE.search(t)]
+        stable = [t for t in tags if is_release_tag(t)]
         return max(stable, key=lambda t: parse_version(t) or ()) if stable else None
 
     def is_ancestor(self, a: str, b: str) -> bool:
@@ -344,16 +351,15 @@ def scan_entry(entry: dict, cache: str, mw_version: str, mw_release: str,
     if head == pin:
         return None
 
-    maintenance = branch == "REL" + mw_version.replace(".", "_")
+    release_branch = branch == "REL" + mw_version.replace(".", "_")
     target = None
-    if not maintenance:
-        tags = repo.out("tag", "--merged", head, "--no-merged", pin,
-                        "--sort=-v:refname").split()
-        for tag in (t for t in tags if not PRERELEASE.search(t)):
-            rev = repo.out("rev-parse", f"{tag}^{{commit}}")
-            if satisfies(mw_release, repo.requires_mw(rev)):
-                target = rev
-                break
+    tags = repo.out("tag", "--merged", head, "--no-merged", pin,
+                    "--sort=-v:refname").split()
+    for tag in (t for t in tags if is_release_tag(t)):
+        rev = repo.out("rev-parse", f"{tag}^{{commit}}")
+        if satisfies(mw_release, repo.requires_mw(rev)):
+            target = rev
+            break
     if target is None:
         target = newest_compatible(repo, pin, head, mw_release)
     if target is None or target == pin:
@@ -364,15 +370,18 @@ def scan_entry(entry: dict, cache: str, mw_version: str, mw_release: str,
         return None
 
     tag = repo.exact_tag(target)
+    pin_tag = repo.exact_tag(pin)
     new_version = version_label(tag) or repo.declared_version(target)
-    old_version = pinned_version or version_label(repo.exact_tag(pin)) \
+    old_version = pinned_version or version_label(pin_tag) \
         or repo.declared_version(pin)
-    if maintenance:
-        category = "maintenance"
-    elif is_major_bump(old_version, new_version):
+    if is_major_bump(old_version, new_version):
         category = "major"
     elif tag:
         category = "release"
+    elif release_branch and not pin_tag:
+        # Wikimedia's release branch for a project that does not tag releases
+        # on it: the branch is the release line, and its commits are backports.
+        category = "maintenance"
     else:
         category = "untagged"
 
@@ -486,6 +495,11 @@ def _entry_lines(c: dict, checked: bool, max_commits: int,
     return lines
 
 
+def _heading(title: str, section: list[dict]) -> str:
+    branches = ", ".join(f"`{b}`" for b in sorted({c["branch"] for c in section}))
+    return f"### {title.format(branches=branches)} ({len(section)})"
+
+
 def _sorted(candidates: list[dict]) -> list[dict]:
     order = {key: i for i, (key, _, _) in enumerate(SECTIONS)}
     return sorted(candidates, key=lambda c: (order[c["category"]], c["name"].lower()))
@@ -506,7 +520,7 @@ def render_details(yaml_file: str, candidates: list[dict], mw_release: str,
         section = [c for c in candidates if c["category"] == key]
         if not section:
             continue
-        lines += ["", f"### {title} ({len(section)})"]
+        lines += ["", _heading(title, section)]
         for c in section:
             lines += ["", _summary(c), ""]
             lines += [_commit_line(c, x, "") for x in c["commits"] if x["significant"]]
@@ -543,7 +557,7 @@ def render_body(yaml_file: str, candidates: list[dict], errors: list[str],
             section = [c for c in candidates if c["category"] == key]
             if not section:
                 continue
-            lines += ["", f"### {title} ({len(section)})", ""]
+            lines += ["", _heading(title, section), ""]
             for c in section:
                 checked = ticks.get((c["kind"], c["name"], c["new"]), default)
                 lines += _entry_lines(c, checked, max_commits, details_url)
