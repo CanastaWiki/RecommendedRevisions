@@ -6,6 +6,7 @@ rewriting — without cloning any repositories.
 """
 
 import os
+import subprocess
 import sys
 
 import pytest
@@ -344,3 +345,71 @@ def test_apply_updates_fails_for_an_unknown_entry():
 
 def test_pin_comments_reads_versions():
     assert pin_updates.pin_comments(YAML_TEXT) == {("extension", "Cargo"): "3.9.4"}
+
+
+# ── scanning a release branch ────────────────────────────────────────────────
+
+def git(cwd, *args):
+    return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com",
+                           "-c", "init.defaultBranch=master", *args],
+                          cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
+
+
+def commit(repo, name):
+    with open(os.path.join(repo, "includes", f"{name}.php"), "w") as f:
+        f.write(f"<?php // {name}\n")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", f"Fix {name}")
+    return git(repo, "rev-parse", "HEAD")
+
+
+@pytest.fixture
+def release_branch_repo(tmp_path):
+    """An extension with REL1_47 cut from master after a master release."""
+    repo = str(tmp_path / "src")
+    os.makedirs(os.path.join(repo, "includes"))
+    git(repo, "init", "-q")
+    with open(os.path.join(repo, "extension.json"), "w") as f:
+        f.write('{"name": "X", "requires": {"MediaWiki": ">= 1.43.0"}}\n')
+    commit(repo, "a")
+    git(repo, "tag", "1.0.0")
+    git(repo, "checkout", "-q", "-b", "REL1_47")
+    return repo
+
+
+def scan_release_branch(repo, tmp_path, pin):
+    entry = {"kind": "extension", "name": "X", "repository": repo,
+             "branch": "REL1_47", "commit": pin}
+    return pin_updates.scan_entry(entry, str(tmp_path / "cache"), "1.47", "1.47.0", None)
+
+
+def test_release_branch_without_its_own_releases_offers_backports(release_branch_repo, tmp_path):
+    pin = commit(release_branch_repo, "b")
+    head = commit(release_branch_repo, "c")
+    c = scan_release_branch(release_branch_repo, tmp_path, pin)
+    assert (c["category"], c["new"], c["tagged"]) == ("maintenance", head, False)
+
+
+def test_release_tag_on_the_release_branch_is_a_new_release(release_branch_repo, tmp_path):
+    pin = commit(release_branch_repo, "b")
+    git(release_branch_repo, "tag", "REL1_47")
+    git(release_branch_repo, "tag", "2.0.0")
+    tagged = commit(release_branch_repo, "c")
+    git(release_branch_repo, "tag", "2.0.1")
+    commit(release_branch_repo, "d")
+    c = scan_release_branch(release_branch_repo, tmp_path, pin)
+    assert (c["category"], c["new"], c["new_version"]) == ("release", tagged, "2.0.1")
+
+
+def test_release_branch_past_a_tagged_pin_is_untagged(release_branch_repo, tmp_path):
+    pin = commit(release_branch_repo, "b")
+    git(release_branch_repo, "tag", "2.0.0")
+    head = commit(release_branch_repo, "c")
+    c = scan_release_branch(release_branch_repo, tmp_path, pin)
+    assert (c["category"], c["new"], c["tagged"]) == ("untagged", head, False)
+
+
+def test_branch_point_tags_are_not_releases():
+    assert not pin_updates.is_release_tag("REL1_47")
+    assert not pin_updates.is_release_tag("2.0.0-alpha.1")
+    assert pin_updates.is_release_tag("v2.0.1")

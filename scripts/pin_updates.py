@@ -121,6 +121,11 @@ def only_housekeeping_changed(path: str, before: dict, after: dict) -> bool:
     return without_housekeeping(path, before) == without_housekeeping(path, after)
 
 
+def is_release_tag(tag: str) -> bool:
+    """A stable version tag, not a prerelease or a REL1_xx branch-point tag."""
+    return parse_version(tag) is not None and not PRERELEASE.search(tag)
+
+
 def parse_version(text: str | None) -> tuple[int, ...] | None:
     """'v2.4.3' -> (2, 4, 3); None when there is no leading number."""
     if not text:
@@ -259,7 +264,7 @@ class Repo:
 
     def exact_tag(self, rev: str) -> str | None:
         tags = self.out("tag", "--points-at", rev).split()
-        stable = [t for t in tags if not PRERELEASE.search(t)]
+        stable = [t for t in tags if is_release_tag(t)]
         return max(stable, key=lambda t: parse_version(t) or ()) if stable else None
 
     def is_ancestor(self, a: str, b: str) -> bool:
@@ -346,16 +351,15 @@ def scan_entry(entry: dict, cache: str, mw_version: str, mw_release: str,
     if head == pin:
         return None
 
-    maintenance = branch == "REL" + mw_version.replace(".", "_")
+    release_branch = branch == "REL" + mw_version.replace(".", "_")
     target = None
-    if not maintenance:
-        tags = repo.out("tag", "--merged", head, "--no-merged", pin,
-                        "--sort=-v:refname").split()
-        for tag in (t for t in tags if not PRERELEASE.search(t)):
-            rev = repo.out("rev-parse", f"{tag}^{{commit}}")
-            if satisfies(mw_release, repo.requires_mw(rev)):
-                target = rev
-                break
+    tags = repo.out("tag", "--merged", head, "--no-merged", pin,
+                    "--sort=-v:refname").split()
+    for tag in (t for t in tags if is_release_tag(t)):
+        rev = repo.out("rev-parse", f"{tag}^{{commit}}")
+        if satisfies(mw_release, repo.requires_mw(rev)):
+            target = rev
+            break
     if target is None:
         target = newest_compatible(repo, pin, head, mw_release)
     if target is None or target == pin:
@@ -366,15 +370,18 @@ def scan_entry(entry: dict, cache: str, mw_version: str, mw_release: str,
         return None
 
     tag = repo.exact_tag(target)
+    pin_tag = repo.exact_tag(pin)
     new_version = version_label(tag) or repo.declared_version(target)
-    old_version = pinned_version or version_label(repo.exact_tag(pin)) \
+    old_version = pinned_version or version_label(pin_tag) \
         or repo.declared_version(pin)
-    if maintenance:
-        category = "maintenance"
-    elif is_major_bump(old_version, new_version):
+    if is_major_bump(old_version, new_version):
         category = "major"
     elif tag:
         category = "release"
+    elif release_branch and not pin_tag:
+        # Wikimedia's release branch for a project that does not tag releases
+        # on it: the branch is the release line, and its commits are backports.
+        category = "maintenance"
     else:
         category = "untagged"
 
