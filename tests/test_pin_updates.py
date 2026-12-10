@@ -46,6 +46,56 @@ def test_mixed_noise_and_code_is_significant():
     assert not pin_updates.is_noise("Fix bug", ["i18n/en.json", "includes/Foo.php"])
 
 
+def manifest(mw=">= 1.43.0", **extra):
+    return {"name": "X", "version": "1.0",
+            "requires": {"MediaWiki": mw, "extensions": {"Y": "*"}}, **extra}
+
+
+def test_only_mw_requirement_changed():
+    assert pin_updates.only_mw_requirement_changed(manifest(), manifest(">= 1.47.0"))
+
+
+def test_other_manifest_changes_are_not_only_a_requirement_bump():
+    assert not pin_updates.only_mw_requirement_changed(
+        manifest(), manifest(">= 1.47.0", Hooks={"BeforePageDisplay": "x"}))
+    after = manifest(">= 1.47.0")
+    after["requires"]["extensions"] = {"Y": ">= 2.0"}
+    assert not pin_updates.only_mw_requirement_changed(manifest(), after)
+    assert not pin_updates.only_mw_requirement_changed(manifest(), manifest())
+
+
+class FakeRepo:
+    """Answers commits_between's log and manifest lookups from fixed data."""
+
+    def __init__(self, commits, manifests):
+        self.commits = commits
+        self.manifests = manifests
+
+    def out(self, *args):
+        return "".join(f"\x00{sha}\x012026-12-01\x01{subject}\n" + "\n".join(files) + "\n"
+                       for sha, subject, files in self.commits)
+
+    def manifest(self, rev):
+        return self.manifests[rev]
+
+
+def test_commits_that_only_bump_the_mw_requirement_are_noise():
+    repo = FakeRepo(
+        [(SHA_B, "Bump MediaWiki version requirement to 1.47", ["extension.json"]),
+         (SHA_C, "Register a hook", ["extension.json", "includes/Hooks.php"])],
+        {f"{SHA_B}^": manifest(), SHA_B: manifest(">= 1.47.0")})
+    commits = pin_updates.commits_between(repo, SHA_A, SHA_C)
+    assert [c["significant"] for c in commits] == [False, True]
+
+
+def test_manifest_only_commits_with_other_changes_are_significant():
+    repo = FakeRepo(
+        [(SHA_B, "Add a config setting", ["extension.json", "i18n/en.json"])],
+        {f"{SHA_B}^": manifest(), SHA_B: manifest(config={"XFoo": {"value": 1}})})
+    commits = pin_updates.commits_between(repo, SHA_A, SHA_B)
+    assert commits[0]["significant"]
+
+
 # ── satisfies ────────────────────────────────────────────────────────────────
 
 @pytest.mark.parametrize("constraint, expected", [

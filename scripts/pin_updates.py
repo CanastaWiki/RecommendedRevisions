@@ -86,6 +86,25 @@ def is_noise(subject: str, files: list[str]) -> bool:
     return all(NOISE_PATH.match(f) for f in files)
 
 
+MANIFESTS = ("extension.json", "skin.json")
+
+
+def without_mw_requirement(manifest: dict) -> dict:
+    """The manifest with requires.MediaWiki taken out, for comparison."""
+    requires = {k: v for k, v in (manifest.get("requires") or {}).items()
+                if k != "MediaWiki"}
+    stripped = {k: v for k, v in manifest.items() if k != "requires"}
+    if requires:
+        stripped["requires"] = requires
+    return stripped
+
+
+def only_mw_requirement_changed(before: dict, after: dict) -> bool:
+    """True when two manifests differ in requires.MediaWiki and nothing else."""
+    return (before != after
+            and without_mw_requirement(before) == without_mw_requirement(after))
+
+
 def parse_version(text: str | None) -> tuple[int, ...] | None:
     """'v2.4.3' -> (2, 4, 3); None when there is no leading number."""
     if not text:
@@ -264,8 +283,12 @@ def commits_between(repo: Repo, old: str, new: str) -> list[dict]:
         header, *rest = chunk.split("\n")
         sha, date, subject = header.split("\x01", 2)
         files = [f for f in rest if f.strip()]
+        significant = not is_noise(subject, files)
+        if significant and all(f in MANIFESTS or NOISE_PATH.match(f) for f in files):
+            significant = not only_mw_requirement_changed(
+                repo.manifest(f"{sha}^"), repo.manifest(sha))
         commits.append({"sha": sha, "date": date, "subject": subject,
-                        "significant": not is_noise(subject, files)})
+                        "significant": significant})
     return commits
 
 
