@@ -132,8 +132,7 @@ extensions:
     commit: f2c9d6cb96040e1f800b28daf1945a7f79815335
 - ContributionScores:
     Wikidata ID: Q21676708
-    branch: master
-    commit: 6f95b63a0bedfcfeb349d87b9943d873232c9bd2
+    commit: c5a8488247b9d8b0246ed3c1a924c0a4d2c7ecd2
 - CookieWarning:
     Wikidata ID: Q26719043
     commit: 666242649d093fc1a88304c42b8f007f28999081
