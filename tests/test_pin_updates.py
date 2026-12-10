@@ -189,9 +189,9 @@ def test_web_url_for_other_hosts_is_none():
 
 # ── rendering and parsing the issue body ─────────────────────────────────────
 
-def candidate(name, category, new=SHA_B, tagged=True, kind="extension"):
+def candidate(name, category, new=SHA_B, tagged=True, kind="extension", branch="master"):
     return {
-        "kind": kind, "name": name, "branch": "master", "old": SHA_A, "new": new,
+        "kind": kind, "name": name, "branch": branch, "old": SHA_A, "new": new,
         "old_version": "1.0", "new_version": "2.0" if category == "major" else "1.1",
         "tagged": tagged, "category": category, "web": WEB,
         "commits": [{"sha": SHA_B, "date": "2026-10-01", "subject": "Fix <thing>",
@@ -199,16 +199,31 @@ def candidate(name, category, new=SHA_B, tagged=True, kind="extension"):
     }
 
 
-def test_defaults_tick_everything_but_major_bumps():
+def test_defaults_tick_releases_and_branch_updates_only():
     body = pin_updates.render_body(
-        "1.43.yaml", [candidate("Minor", "release"), candidate("Big", "major")],
+        "1.43.yaml", [candidate("Minor", "release"), candidate("Big", "major"),
+                      candidate("Backport", "maintenance", tagged=False, branch="REL1_43"),
+                      candidate("Head", "untagged", tagged=False)],
         [], "1.43.11", SHA_C, today="2026-11-02")
     names = [u["name"] for u in pin_updates.ticked(body)]
-    assert names == ["Minor"]
+    assert names == ["Minor", "Backport"]
     assert pin_updates.body_yaml_file(body) == "1.43.yaml"
     assert "Fix &lt;thing>" in body
     assert f"[`bbbbbbb`]({WEB}/commit/{SHA_B[:12]}) Fix" in body
     assert f"[compare]({WEB}/compare/{SHA_A[:12]}...{SHA_B[:12]})" in body
+
+
+def test_sections_list_new_releases_first_and_name_the_branch():
+    candidates = [candidate("Head", "untagged", tagged=False),
+                  candidate("Other", "untagged", tagged=False, branch="main"),
+                  candidate("Backport", "maintenance", tagged=False, branch="REL1_47"),
+                  candidate("Minor", "release"), candidate("Big", "major")]
+    for text in (pin_updates.render_body("1.47.yaml", candidates, [], "1.47.0", SHA_C),
+                 pin_updates.render_details("1.47.yaml", candidates, "1.47.0", SHA_C)):
+        headings = [line for line in text.splitlines() if line.startswith("### ")]
+        assert headings == ["### New releases (1)", "### `REL1_47` branch updates (1)",
+                            "### Untagged `main`, `master` branch updates (2)",
+                            "### Major version bumps (1)"]
 
 
 def test_truncated_commit_lists_link_to_the_details_page():

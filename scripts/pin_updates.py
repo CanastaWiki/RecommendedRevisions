@@ -42,10 +42,12 @@ MW_CORE_REPO = "https://gerrit.wikimedia.org/r/mediawiki/core"
 # GitHub caps issue bodies at 65,536 characters.
 MAX_BODY_CHARS = 64000
 
+# Section key, heading and whether its entries start ticked. "{branches}" is
+# filled in with the branches the section's entries track.
 SECTIONS = [
-    ("maintenance", "Maintenance branch updates", True),
     ("release", "New releases", True),
-    ("untagged", "Untagged changes", True),
+    ("maintenance", "{branches} branch updates", True),
+    ("untagged", "Untagged {branches} branch updates", False),
     ("major", "Major version bumps", False),
 ]
 
@@ -486,6 +488,11 @@ def _entry_lines(c: dict, checked: bool, max_commits: int,
     return lines
 
 
+def _heading(title: str, section: list[dict]) -> str:
+    branches = ", ".join(f"`{b}`" for b in sorted({c["branch"] for c in section}))
+    return f"### {title.format(branches=branches)} ({len(section)})"
+
+
 def _sorted(candidates: list[dict]) -> list[dict]:
     order = {key: i for i, (key, _, _) in enumerate(SECTIONS)}
     return sorted(candidates, key=lambda c: (order[c["category"]], c["name"].lower()))
@@ -506,7 +513,7 @@ def render_details(yaml_file: str, candidates: list[dict], mw_release: str,
         section = [c for c in candidates if c["category"] == key]
         if not section:
             continue
-        lines += ["", f"### {title} ({len(section)})"]
+        lines += ["", _heading(title, section)]
         for c in section:
             lines += ["", _summary(c), ""]
             lines += [_commit_line(c, x, "") for x in c["commits"] if x["significant"]]
@@ -543,7 +550,7 @@ def render_body(yaml_file: str, candidates: list[dict], errors: list[str],
             section = [c for c in candidates if c["category"] == key]
             if not section:
                 continue
-            lines += ["", f"### {title} ({len(section)})", ""]
+            lines += ["", _heading(title, section), ""]
             for c in section:
                 checked = ticks.get((c["kind"], c["name"], c["new"]), default)
                 lines += _entry_lines(c, checked, max_commits, details_url)
