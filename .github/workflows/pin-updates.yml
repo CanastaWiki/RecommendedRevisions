@@ -33,7 +33,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        yaml_file: ['1.43.yaml']
+        yaml_file: ['1.47.yaml']
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
