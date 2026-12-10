@@ -46,54 +46,87 @@ def test_mixed_noise_and_code_is_significant():
     assert not pin_updates.is_noise("Fix bug", ["i18n/en.json", "includes/Foo.php"])
 
 
-def manifest(mw=">= 1.43.0", **extra):
-    return {"name": "X", "version": "1.0",
-            "requires": {"MediaWiki": mw, "extensions": {"Y": "*"}}, **extra}
+def manifest(mw=">= 1.43.0", version="1.0", **extra):
+    return {"name": "X", "version": version,
+            "requires": {"MediaWiki": mw, "platform": {"php": ">= 8.1"},
+                         "extensions": {"Y": "*"}}, **extra}
 
 
-def test_only_mw_requirement_changed():
-    assert pin_updates.only_mw_requirement_changed(manifest(), manifest(">= 1.47.0"))
+def composer(php=">=8.1", **extra):
+    return {"name": "x/x", "require": {"php": php, "composer/installers": "~2.0"},
+            "require-dev": {"mediawiki/mediawiki-codesniffer": "46.0.0"},
+            "scripts": {"test": "phpunit"}, **extra}
 
 
-def test_other_manifest_changes_are_not_only_a_requirement_bump():
-    assert not pin_updates.only_mw_requirement_changed(
-        manifest(), manifest(">= 1.47.0", Hooks={"BeforePageDisplay": "x"}))
-    after = manifest(">= 1.47.0")
+def test_requirement_and_version_changes_are_housekeeping():
+    after = manifest(">= 1.47.0", version="1.1-alpha")
+    after["requires"]["platform"]["php"] = ">= 8.2"
+    assert pin_updates.only_housekeeping_changed("extension.json", manifest(), after)
+
+
+def test_other_manifest_changes_are_not_housekeeping():
+    assert not pin_updates.only_housekeeping_changed(
+        "extension.json", manifest(), manifest(Hooks={"BeforePageDisplay": "x"}))
+    after = manifest()
     after["requires"]["extensions"] = {"Y": ">= 2.0"}
-    assert not pin_updates.only_mw_requirement_changed(manifest(), after)
-    assert not pin_updates.only_mw_requirement_changed(manifest(), manifest())
+    assert not pin_updates.only_housekeeping_changed("skin.json", manifest(), after)
+
+
+def test_composer_development_settings_are_housekeeping():
+    after = composer(">=8.2", extra={"branch-alias": {"dev-master": "6.x-dev"}})
+    after["require-dev"] = {"mediawiki/mediawiki-codesniffer": "47.0.0"}
+    after["scripts"] = {"test": ["phpunit", "phpcs"]}
+    assert pin_updates.only_housekeeping_changed("composer.json", composer(), after)
+
+
+def test_composer_runtime_dependencies_are_not_housekeeping():
+    after = composer()
+    after["require"]["psr/simple-cache"] = "^1 || ^2 || ^3"
+    assert not pin_updates.only_housekeeping_changed("composer.json", composer(), after)
 
 
 class FakeRepo:
-    """Answers commits_between's log and manifest lookups from fixed data."""
+    """Answers commits_between's log and file lookups from fixed data."""
 
-    def __init__(self, commits, manifests):
+    def __init__(self, commits, files):
         self.commits = commits
-        self.manifests = manifests
+        self.files = files
 
     def out(self, *args):
         return "".join(f"\x00{sha}\x012026-12-01\x01{subject}\n" + "\n".join(files) + "\n"
                        for sha, subject, files in self.commits)
 
-    def manifest(self, rev):
-        return self.manifests[rev]
+    def json(self, rev, path):
+        return self.files.get((rev, path), {})
 
 
-def test_commits_that_only_bump_the_mw_requirement_are_noise():
+def test_commits_that_only_change_housekeeping_are_noise():
     repo = FakeRepo(
         [(SHA_B, "Bump MediaWiki version requirement to 1.47", ["extension.json"]),
+         (SHA_A, "Add MW 1.45 to CI", [".github/workflows/ci.yml", "README.md",
+                                      "composer.json", "extension.json"]),
          (SHA_C, "Register a hook", ["extension.json", "includes/Hooks.php"])],
-        {f"{SHA_B}^": manifest(), SHA_B: manifest(">= 1.47.0")})
+        {(f"{SHA_B}^", "extension.json"): manifest(),
+         (SHA_B, "extension.json"): manifest(">= 1.47.0"),
+         (f"{SHA_A}^", "extension.json"): manifest(),
+         (SHA_A, "extension.json"): manifest(version="6.1.0-alpha"),
+         (f"{SHA_A}^", "composer.json"): composer(),
+         (SHA_A, "composer.json"): composer(">=8.2")})
     commits = pin_updates.commits_between(repo, SHA_A, SHA_C)
-    assert [c["significant"] for c in commits] == [False, True]
+    assert [c["significant"] for c in commits] == [False, False, True]
 
 
-def test_manifest_only_commits_with_other_changes_are_significant():
+def test_housekeeping_files_with_other_changes_are_significant():
     repo = FakeRepo(
-        [(SHA_B, "Add a config setting", ["extension.json", "i18n/en.json"])],
-        {f"{SHA_B}^": manifest(), SHA_B: manifest(config={"XFoo": {"value": 1}})})
-    commits = pin_updates.commits_between(repo, SHA_A, SHA_B)
-    assert commits[0]["significant"]
+        [(SHA_B, "Add a config setting", ["extension.json", "i18n/en.json"]),
+         (SHA_C, "Allow psr/simple-cache 3", ["composer.json"])],
+        {(f"{SHA_B}^", "extension.json"): manifest(),
+         (SHA_B, "extension.json"): manifest(config={"XFoo": {"value": 1}}),
+         (f"{SHA_C}^", "composer.json"): composer(),
+         (SHA_C, "composer.json"): {**composer(), "require": {
+             "php": ">=8.1", "composer/installers": "~2.0", "psr/simple-cache": "^3"}}})
+    commits = pin_updates.commits_between(repo, SHA_A, SHA_C)
+    assert [c["significant"] for c in commits] == [True, True]
 
 
 # ── satisfies ────────────────────────────────────────────────────────────────

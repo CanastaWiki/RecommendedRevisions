@@ -86,23 +86,37 @@ def is_noise(subject: str, files: list[str]) -> bool:
     return all(NOISE_PATH.match(f) for f in files)
 
 
-MANIFESTS = ("extension.json", "skin.json")
+HOUSEKEEPING_FILES = ("extension.json", "skin.json", "composer.json")
+
+# Parts of those files that change nothing a wiki runs: the version string,
+# the MediaWiki and PHP requirements, and composer's development settings.
+COMPOSER_HOUSEKEEPING = ("require-dev", "scripts", "scripts-descriptions", "extra", "version")
 
 
-def without_mw_requirement(manifest: dict) -> dict:
-    """The manifest with requires.MediaWiki taken out, for comparison."""
-    requires = {k: v for k, v in (manifest.get("requires") or {}).items()
-                if k != "MediaWiki"}
-    stripped = {k: v for k, v in manifest.items() if k != "requires"}
+def without_housekeeping(path: str, data: dict) -> dict:
+    """The file's JSON with its housekeeping fields taken out, for comparison."""
+    data = dict(data)
+    if path == "composer.json":
+        for key in COMPOSER_HOUSEKEEPING:
+            data.pop(key, None)
+        require = {k: v for k, v in (data.pop("require", None) or {}).items() if k != "php"}
+        if require:
+            data["require"] = require
+        return data
+    data.pop("version", None)
+    requires = dict(data.pop("requires", None) or {})
+    requires.pop("MediaWiki", None)
+    platform = {k: v for k, v in (requires.pop("platform", None) or {}).items() if k != "php"}
+    if platform:
+        requires["platform"] = platform
     if requires:
-        stripped["requires"] = requires
-    return stripped
+        data["requires"] = requires
+    return data
 
 
-def only_mw_requirement_changed(before: dict, after: dict) -> bool:
-    """True when two manifests differ in requires.MediaWiki and nothing else."""
-    return (before != after
-            and without_mw_requirement(before) == without_mw_requirement(after))
+def only_housekeeping_changed(path: str, before: dict, after: dict) -> bool:
+    """True when two versions of the file differ in housekeeping fields only."""
+    return without_housekeeping(path, before) == without_housekeeping(path, after)
 
 
 def parse_version(text: str | None) -> tuple[int, ...] | None:
@@ -215,6 +229,16 @@ class Repo:
     def out(self, *args: str) -> str:
         return self.run(*args).stdout.strip()
 
+    def json(self, rev: str, path: str) -> dict:
+        result = self.run("show", f"{rev}:{path}")
+        if result.returncode:
+            return {}
+        try:
+            data = json.loads(result.stdout)
+        except ValueError:
+            return {}
+        return data if isinstance(data, dict) else {}
+
     def manifest(self, rev: str) -> dict:
         for name in ("extension.json", "skin.json"):
             result = self.run("show", f"{rev}:{name}")
@@ -284,9 +308,10 @@ def commits_between(repo: Repo, old: str, new: str) -> list[dict]:
         sha, date, subject = header.split("\x01", 2)
         files = [f for f in rest if f.strip()]
         significant = not is_noise(subject, files)
-        if significant and all(f in MANIFESTS or NOISE_PATH.match(f) for f in files):
-            significant = not only_mw_requirement_changed(
-                repo.manifest(f"{sha}^"), repo.manifest(sha))
+        if significant and all(f in HOUSEKEEPING_FILES or NOISE_PATH.match(f) for f in files):
+            significant = not all(
+                only_housekeeping_changed(f, repo.json(f"{sha}^", f), repo.json(sha, f))
+                for f in files if f in HOUSEKEEPING_FILES)
         commits.append({"sha": sha, "date": date, "subject": subject,
                         "significant": significant})
     return commits
