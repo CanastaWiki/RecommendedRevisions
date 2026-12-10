@@ -222,7 +222,7 @@ def test_sections_list_new_releases_first_and_name_the_branch():
     for text in (pin_updates.render_body("1.47.yaml", candidates, [], "1.47.0", SHA_C),
                  pin_updates.render_details("1.47.yaml", candidates, "1.47.0", SHA_C)):
         headings = [line for line in text.splitlines() if line.startswith("### ")]
-        assert headings == ["### New releases (1)", "### `REL1_47` branch updates (1)",
+        assert headings == ["### New releases (1)", "### `REL1_47` backports (1)",
                             "### Untagged `main`, `master` branch updates (2)",
                             "### Major version bumps (1)"]
 

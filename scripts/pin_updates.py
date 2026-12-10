@@ -46,7 +46,7 @@ MAX_BODY_CHARS = 64000
 # filled in with the branches the section's entries track.
 SECTIONS = [
     ("release", "New releases", True),
-    ("maintenance", "{branches} branch updates", True),
+    ("maintenance", "{branches} backports", True),
     ("untagged", "Untagged {branches} branch updates", False),
     ("major", "Major version bumps", False),
 ]
