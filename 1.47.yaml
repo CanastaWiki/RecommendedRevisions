@@ -250,6 +250,10 @@ extensions:
     Wikidata ID: Q21676903
     branch: master
     commit: 58438a0ae08fd4cfb9f539ef7754564561f14453 # v. 2.4.1
+- HideSidebar:
+    repository: https://github.com/mywikis/HideSidebar
+    branch: main
+    commit: 88f38e1a042c3c9506c4e7ac3d2f81bf19041c37 # v. 2.1.2
 - HTMLTags:
     Wikidata ID: Q21676978
     branch: master
