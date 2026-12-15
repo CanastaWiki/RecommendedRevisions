@@ -28,7 +28,7 @@ extensions:
 - ApprovedRevs:
     Wikidata ID: Q21676333
     branch: master
-    commit: 7aeb5c2d3f8ab720ea532b73e8c7d01e34b97d0a # v. 2.4.4
+    commit: 6b65d98d36b4b63166d7c1a5d5dc07e285ef6322 # v. 2.4.5
     additional steps:
     - database update
 - Arrays:
@@ -404,7 +404,7 @@ extensions:
 - OpenIDConnect:
     Wikidata ID: Q21677911
     branch: master
-    commit: bdcc2a465387f95a5cf15b45e8c2cccebcf98860 # v. 8.5.2
+    commit: b33ee852b4aba580a44848e3b96164bc2a333de9 # v. 8.6.0
     additional steps:
     - composer update
     - database update
