@@ -243,7 +243,7 @@ extensions:
 - HideSidebar:
     repository: https://github.com/mywikis/HideSidebar
     branch: main
-    commit: 88f38e1a042c3c9506c4e7ac3d2f81bf19041c37 # v. 2.1.2
+    commit: e49df69fdc2643f4b34292e2dca42bf6e55752c2 # v. 2.1.3
 - HTMLTags:
     Wikidata ID: Q21676978
     branch: master
