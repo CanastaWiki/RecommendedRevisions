@@ -59,7 +59,7 @@ extensions:
 - BootstrapComponents:
     Wikidata ID: Q47528699
     repository: https://github.com/oetterer/BootstrapComponents
-    commit: 365fb253ca5e004fa17f3ab7004ddb62d7dc1b75 # v. 6.1.2
+    commit: dcfc9253933be49746c0cd1114cf663e71ca6922
     required extensions:
     - Bootstrap
 - BreadCrumbs2:
@@ -175,7 +175,7 @@ extensions:
 - DisplayTitle:
     Wikidata ID: Q27948979
     branch: master
-    commit: 59634d8a2eac0fcc6f4c31ea1b6ebb0c1995d810 # v. 4.5.0
+    commit: 159bf7f5d74452418e64f68dbc40f3c1aeffa549
 - DynamicSidebar:
     Wikidata ID: Q21677391
     commit: 8286cbbe0514463113ec7e479f10766724f68ed5
@@ -413,13 +413,13 @@ extensions:
 - PageExchange:
     Wikidata ID: Q123116960
     branch: master
-    commit: ba2ed4e1df542bfabc137efbc6ba8b173a17df70 # v. 0.9.3
+    commit: 96e577900c8120cc7117c0cdc351083560166391 # v. 0.9.4
     additional steps:
     - database update
 - PageForms:
     Wikidata ID: Q21678466
     branch: master
-    commit: 95bd2e48c6d8d8b265924c83ccd022ba8d2704bb # v. 6.1
+    commit: 014da3fd38b3299d5b7201f9c7072196907d2433
 - PageImages:
     Wikidata ID: Q21677945
     bundled: true
@@ -559,7 +559,7 @@ extensions:
     - database update
 - SocialProfile:
     Wikidata ID: Q21678658
-    commit: 3ec6be78bc246f79fc86e301ac87a44f0ad0aeee
+    commit: 353eafb65a05b3537145888a0cd6978472e29755
 - SpamBlacklist:
     Wikidata ID: Q21678649
     bundled: true
