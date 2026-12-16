@@ -222,7 +222,7 @@ extensions:
 - ExternalData:
     Wikidata ID: Q21676576
     branch: master
-    commit: 579dd1565a71afbb2fab3f003a60eaa1af673600 # v. 3.7.2
+    commit: 73ed9e270006d780eb1f65643e0d7f1541a81ed6 # v. 3.7.3
     additional steps:
     - composer update
     - database update
