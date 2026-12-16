@@ -172,7 +172,7 @@ jobs:
           # Test against the newest point release, which is what Canasta
           # ships; some pinned versions require a recent one.
           MW_RELEASE=$(git ls-remote --tags https://github.com/wikimedia/mediawiki "refs/tags/${MW_MAJOR_MINOR}.*" \
-            | awk '{print $2}' | sed 's|^refs/tags/||' | grep -E "^${MW_MAJOR_MINOR//./\\.}\.[0-9]+$" | sort -V | tail -1)
+            | awk '{print $2}' | sed 's|^refs/tags/||' | grep -xE '[0-9]+\.[0-9]+\.[0-9]+' | sort -V | tail -1)
           echo "Downloading MediaWiki ${MW_RELEASE}..."
 
           # Use the MediaWiki release tarball for a quick setup.
@@ -481,7 +481,7 @@ jobs:
         run: |
           MW_MAJOR_MINOR="${MW_VERSION}"
           MW_RELEASE=$(git ls-remote --tags https://github.com/wikimedia/mediawiki "refs/tags/${MW_MAJOR_MINOR}.*" \
-            | awk '{print $2}' | sed 's|^refs/tags/||' | grep -E "^${MW_MAJOR_MINOR//./\\.}\.[0-9]+$" | sort -V | tail -1)
+            | awk '{print $2}' | sed 's|^refs/tags/||' | grep -xE '[0-9]+\.[0-9]+\.[0-9]+' | sort -V | tail -1)
           MW_DOWNLOAD_URL="https://releases.wikimedia.org/mediawiki/${MW_MAJOR_MINOR}/mediawiki-${MW_RELEASE}.tar.gz"
           mkdir -p /tmp/mediawiki
           curl -sL "${MW_DOWNLOAD_URL}" | tar xz --strip-components=1 -C /tmp/mediawiki
