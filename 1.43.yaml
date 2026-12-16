@@ -21,14 +21,14 @@ extensions:
     commit: d064089066679d789cb513cf8accdc57b51b5278
 - AntiSpoof:
     Wikidata ID: Q21676294
-    commit: c46f572c5a0d6222a27333195da67ed147ff0238
+    commit: ac603a3fd6e59f4bebbdc0827a8561493230e189
     additional steps:
     - composer update
     - database update
 - ApprovedRevs:
     Wikidata ID: Q21676333
     branch: master
-    commit: c66466f21fd53daacf34ab9bbc2399430dbee615 # v. 2.3.1
+    commit: e63b4c6284de664754798bc74d2b8b1e1508314e # v. 2.4.6
     additional steps:
     - database update
 - Arrays:
@@ -68,7 +68,7 @@ extensions:
 - Cargo:
     Wikidata ID: Q21676223
     branch: master
-    commit: b3cc797aa8a1575f7ce4a7c5b0a1979698d582f5 # v. 3.9.4
+    commit: 179c56364178eb4a9b87b07638ab7030b1cd5369 # v. 3.9.7
     additional steps:
     - database update
 - CategoryTree:
@@ -79,7 +79,7 @@ extensions:
     commit: ee7b17910ece1ebaf6ad53857926d797b0ff374d
 - CheckUser:
     Wikidata ID: Q21676386
-    commit: 0f90a976619b1cab0496aaf3a9a8372de450874e
+    commit: 683fdf73500191a23bb89e78c7e011eb2ae84c9a
     additional steps:
     - composer update
     - database update
@@ -382,7 +382,7 @@ extensions:
     - database update
 - OAuth:
     Wikidata ID: Q21677849
-    commit: 47c0a6d205b2b7c259efbcb55db059d0f5d033ce
+    commit: 74bca45641acb3afe30f225db4aab92ee0ff0cad
     additional steps:
     - composer update
 - OpenGraphMeta:

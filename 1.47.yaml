@@ -21,14 +21,14 @@ extensions:
     commit: 5c9e25253286d247ebf8d8509753618388c63289
 - AntiSpoof:
     Wikidata ID: Q21676294
-    commit: a90ad89c409f268eeed0daaea6ddb5a605022234
+    commit: a43127d57e798ebff3d4359c5ec657165b8ab565
     additional steps:
     - composer update
     - database update
 - ApprovedRevs:
     Wikidata ID: Q21676333
     branch: master
-    commit: 6b65d98d36b4b63166d7c1a5d5dc07e285ef6322 # v. 2.4.5
+    commit: e63b4c6284de664754798bc74d2b8b1e1508314e # v. 2.4.6
     additional steps:
     - database update
 - Arrays:
@@ -68,7 +68,7 @@ extensions:
 - Cargo:
     Wikidata ID: Q21676223
     branch: master
-    commit: 3e2163e73ece17963d25feeff79bd27db499381f # v. 3.9.6
+    commit: 179c56364178eb4a9b87b07638ab7030b1cd5369 # v. 3.9.7
     additional steps:
     - database update
 - CategoryTree:
@@ -119,7 +119,7 @@ extensions:
     commit: 68ec5c65ca43ec117f09eeefb65bca1a364b0385
 - ConfirmAccount:
     Wikidata ID: Q21676649
-    commit: ae9d6c7648d1b8a92fdf82315d4b39971184a8d3
+    commit: ce94e3048a04a04962de334885be811d387e6573
     additional steps:
     - database update
 - ConfirmEdit:
@@ -366,7 +366,7 @@ extensions:
 - Moderation:
     Wikidata ID: Q21677672
     repository: https://github.com/edwardspec/mediawiki-moderation
-    commit: 181170eb4bd874f7c471ad6cf06f189676429ea5
+    commit: 3048dfdc0842df07fe954abe083b4fbfa4d538bd # v. 1.9.9
     additional steps:
     - database update
 - MsUpload:
@@ -395,7 +395,7 @@ extensions:
     - database update
 - OAuth:
     Wikidata ID: Q21677849
-    commit: 8c3a76e820d6064458f7a971af610f5f74bfa6c8
+    commit: 14e33536e48c94ec7636a4ca0917718d82cf7bde
     additional steps:
     - composer update
 - OpenGraphMeta:
@@ -601,7 +601,7 @@ extensions:
     bundled: true
 - TimedMediaHandler:
     Wikidata ID: Q21678857
-    commit: dd698afcdbefe1f15581870ddbcca5ae02a9f887
+    commit: e5e250685e6e0158fe39a3cd2ad895b72d0c9820
     additional steps:
     - composer update
     - database update
