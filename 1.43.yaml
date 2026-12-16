@@ -247,7 +247,7 @@ extensions:
 - HTMLTags:
     Wikidata ID: Q21676978
     branch: master
-    commit: 3903111e4c1075e0f24695d8ee57aecf8d5cb4a8 # v. 0.4
+    commit: 5a748de5d2dc865ec61eb07ced71d109fb71fb33 # v. 0.5
 - ImageMap:
     Wikidata ID: Q21677197
     bundled: true
