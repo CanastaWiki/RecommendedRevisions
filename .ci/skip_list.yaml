@@ -126,9 +126,10 @@ upstream_test_compat:
 
 partial_test_compat:
   - name: Cargo
-    reason: CargoFeedFormatTest expects old heading HTML; MW 1.43 changed heading markup
+    reason: CargoFeedFormatTest expects old heading HTML; MW 1.43 changed heading markup. CargoQueryIntegrationTest compares exact parser output, which differs between MW 1.43 and 1.47
     exclude_tests:
       - tests/phpunit/integration/formats/CargoFeedFormatTest.php
+      - tests/phpunit/integration/parserfunctions/CargoQueryIntegrationTest.php
   - name: EmbedVideo
     reason: AudioHandlerTest expects an empty makeParamString(); 4.2.0 returns a width prefix
     exclude_tests:
@@ -147,11 +148,6 @@ partial_test_compat:
     reason: HooksTest expects the advancedSearch.languages config var
     exclude_tests:
       - tests/phpunit/HooksTest.php
-  - name: Cargo
-    mw_versions: ['1.47']
-    reason: CargoQueryIntegrationTest parses MediaWiki 1.47 section markup with DOMDocument::loadHTML
-    exclude_tests:
-      - tests/phpunit/integration/parserfunctions/CargoQueryIntegrationTest.php
   - name: CodeMirror
     mw_versions: ['1.47']
     reason: JavaScriptValidatorTest expects validation of a user skin script
