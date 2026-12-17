@@ -169,10 +169,14 @@ jobs:
         run: |
           # Download and extract MediaWiki.
           MW_MAJOR_MINOR="${MW_VERSION}"
-          echo "Downloading MediaWiki ${MW_MAJOR_MINOR}..."
+          # Test against the newest point release, which is what Canasta
+          # ships; some pinned versions require a recent one.
+          MW_RELEASE=$(git ls-remote --tags https://github.com/wikimedia/mediawiki "refs/tags/${MW_MAJOR_MINOR}.*" \
+            | awk '{print $2}' | sed 's|^refs/tags/||' | grep -xE '[0-9]+\.[0-9]+\.[0-9]+' | sort -V | tail -1)
+          echo "Downloading MediaWiki ${MW_RELEASE}..."
 
           # Use the MediaWiki release tarball for a quick setup.
-          MW_DOWNLOAD_URL="https://releases.wikimedia.org/mediawiki/${MW_MAJOR_MINOR}/mediawiki-${MW_MAJOR_MINOR}.0.tar.gz"
+          MW_DOWNLOAD_URL="https://releases.wikimedia.org/mediawiki/${MW_MAJOR_MINOR}/mediawiki-${MW_RELEASE}.tar.gz"
           mkdir -p /tmp/mediawiki
           curl -sL "${MW_DOWNLOAD_URL}" | tar xz --strip-components=1 -C /tmp/mediawiki
 
@@ -181,7 +185,7 @@ jobs:
           # Take it from the release's tag.
           if [ ! -f /tmp/mediawiki/tests/phpunit/phpunit.php ] && [ ! -f /tmp/mediawiki/phpunit.xml.template ]; then
             curl -sSfL -o /tmp/mediawiki/phpunit.xml.template \
-              "https://raw.githubusercontent.com/wikimedia/mediawiki/${MW_MAJOR_MINOR}.0/phpunit.xml.template"
+              "https://raw.githubusercontent.com/wikimedia/mediawiki/${MW_RELEASE}/phpunit.xml.template"
           fi
 
           # Install development dependencies (needed for PHPUnit mocks/testing).
@@ -476,7 +480,9 @@ jobs:
       - name: Set up MediaWiki
         run: |
           MW_MAJOR_MINOR="${MW_VERSION}"
-          MW_DOWNLOAD_URL="https://releases.wikimedia.org/mediawiki/${MW_MAJOR_MINOR}/mediawiki-${MW_MAJOR_MINOR}.0.tar.gz"
+          MW_RELEASE=$(git ls-remote --tags https://github.com/wikimedia/mediawiki "refs/tags/${MW_MAJOR_MINOR}.*" \
+            | awk '{print $2}' | sed 's|^refs/tags/||' | grep -xE '[0-9]+\.[0-9]+\.[0-9]+' | sort -V | tail -1)
+          MW_DOWNLOAD_URL="https://releases.wikimedia.org/mediawiki/${MW_MAJOR_MINOR}/mediawiki-${MW_RELEASE}.tar.gz"
           mkdir -p /tmp/mediawiki
           curl -sL "${MW_DOWNLOAD_URL}" | tar xz --strip-components=1 -C /tmp/mediawiki
           cd /tmp/mediawiki
