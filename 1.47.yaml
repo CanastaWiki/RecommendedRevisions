@@ -366,7 +366,7 @@ extensions:
 - Moderation:
     Wikidata ID: Q21677672
     repository: https://github.com/edwardspec/mediawiki-moderation
-    commit: 3048dfdc0842df07fe954abe083b4fbfa4d538bd # v. 1.9.9
+    commit: ba8b0d4cd43eb56739a1484545dc60d56c1f3a67 # v. 1.9.10
     additional steps:
     - database update
 - MsUpload:
