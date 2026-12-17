@@ -21,7 +21,7 @@ extensions:
     commit: 5c9e25253286d247ebf8d8509753618388c63289
 - AntiSpoof:
     Wikidata ID: Q21676294
-    commit: a43127d57e798ebff3d4359c5ec657165b8ab565
+    commit: a35b6e022c0f5275f9265368bb82ba1dc5722380
     additional steps:
     - composer update
     - database update
@@ -584,7 +584,7 @@ extensions:
 - TemplateStylesExtender:
     Wikidata ID: Q124315076
     repository: https://github.com/octfx/mediawiki-extensions-TemplateStylesExtender
-    commit: 9bd7ccdff5a3eb6282c60f95bc8977112cb72a6d # v. 3.1.0
+    commit: 9ac91a57600115cbf06b649dbc323d9c61f665de # v. 3.2.0
     required extensions:
     - TemplateStyles
 - TemplateWizard:
