@@ -399,13 +399,13 @@ extensions:
 - PageExchange:
     Wikidata ID: Q123116960
     branch: master
-    commit: eaca8502623f3d80354cbe56571840b215f5ab67 # v. 0.8
+    commit: 96e577900c8120cc7117c0cdc351083560166391 # v. 0.9.4
     additional steps:
     - database update
 - PageForms:
     Wikidata ID: Q21678466
     branch: master
-    commit: 88ad8f1805a11bb1c693ddd9e5311b059593344f # v. 6.0.11
+    commit: 3bb0cc220f1df00a2ef51146d2f51a6dac2339d9 # v. 6.2
 - PageImages:
     Wikidata ID: Q21677945
     bundled: true
@@ -421,7 +421,7 @@ extensions:
     bundled: true
 - PluggableAuth:
     Wikidata ID: Q21678089
-    commit: 4ef6f74c067f9ff81b78fd64b9780a82ccce97f3
+    commit: 04be6b525d2500d849806476883c630147d44e1d
 - Poem:
     Wikidata ID: Q21678065
     bundled: true
@@ -569,7 +569,7 @@ extensions:
 - TemplateStylesExtender:
     Wikidata ID: Q124315076
     repository: https://github.com/octfx/mediawiki-extensions-TemplateStylesExtender
-    commit: 97a375a037d3cd5a5ead000290883925183f9bb3 # v 2.0.0
+    commit: 9bd7ccdff5a3eb6282c60f95bc8977112cb72a6d # v. 3.1.0
     required extensions:
     - TemplateStyles
 - TemplateWizard:
