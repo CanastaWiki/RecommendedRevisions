@@ -117,9 +117,6 @@ upstream_test_compat:
   - name: SocialProfile
     mw_versions: ['1.47']
     reason: BundleSizeTest does not implement getBundleSizeConfigData(), a fatal error when loaded
-  - name: PageForms
-    mw_versions: ['1.43']
-    reason: PFPageSchemasTest aliases stdClass, which PHP 8.2 refuses, a fatal error when loaded
 
 # ── Extensions with partial test exclusions ──────────────────────────────────
 # These extensions pass the vast majority of their test suite. Only a few
