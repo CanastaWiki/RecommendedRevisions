@@ -110,7 +110,7 @@ extensions:
     commit: 68d3028a979248521dc01990bd5f416747f133cd
 - CommentStreams:
     Wikidata ID: Q25662100
-    commit: 0c2c19ad6bbecd7291807219c30cb19cdb9e9bf6 # v. 10.0.0
+    commit: 656ce4a9c062caca291ab5b46a39877dc86462e1 # v. 10.0.1
     additional steps:
     - composer update
     - database update
