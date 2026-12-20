@@ -520,7 +520,7 @@ extensions:
 - SemanticResultFormats:
     Wikidata ID: Q21678508
     repository: https://github.com/SemanticMediaWiki/SemanticResultFormats
-    commit: 7c91f61d3cf54fa377de74f69fdb59e03ad52774 # v. 6.0.2
+    commit: 05b02cd17c0b01ba0b95dc7c6fc3c58aae3fad9e
     additional steps:
     - composer update
     required extensions:
