@@ -360,7 +360,7 @@ extensions:
     commit: 3942b70a70f45ad28bfcde829de00d358c1e6188 # v. 1.4.2
 - MobileFrontend:
     Wikidata ID: Q21677641
-    commit: b69f4fa435954c725a37239368ef0e558cbfd3b9
+    commit: 79c87554b2c501e981766b18cb5be2a3c319d959
     required extensions:
     - MinervaNeue
 - Moderation:
@@ -541,7 +541,7 @@ extensions:
 - SimpleBatchUpload:
     Wikidata ID: Q25816436
     repository: https://github.com/ProfessionalWiki/SimpleBatchUpload
-    commit: a4d7e419a08688fa27922144903505d3598988af # v. 4.0.1
+    commit: bc4cb5cf84de42b5db00de60a1332ff078bb7769 # v. 4.1.0
 - SimpleChanges:
     Wikidata ID: Q21678599
     commit: 48d1f1e666386f8f2e5a1ef661dbad737cc67c66
@@ -559,7 +559,7 @@ extensions:
     - database update
 - SocialProfile:
     Wikidata ID: Q21678658
-    commit: 353eafb65a05b3537145888a0cd6978472e29755
+    commit: 359fa4d3091a3f03f94d962be8ccf240c81a662f
 - SpamBlacklist:
     Wikidata ID: Q21678649
     bundled: true
