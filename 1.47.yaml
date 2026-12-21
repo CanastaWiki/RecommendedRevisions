@@ -419,7 +419,7 @@ extensions:
 - PageForms:
     Wikidata ID: Q21678466
     branch: master
-    commit: 3bb0cc220f1df00a2ef51146d2f51a6dac2339d9 # v. 6.2
+    commit: 3382a282e725c71b7011dbb7803dc926908a1559 # v. 6.2.1
 - PageImages:
     Wikidata ID: Q21677945
     bundled: true
@@ -513,7 +513,7 @@ extensions:
 - SemanticMediaWiki:
     Wikidata ID: Q20728
     repository: https://github.com/SemanticMediaWiki/SemanticMediaWiki
-    commit: bcc3cbf4884f0474232a68d3eff060f93a506379 # v. 7.4.1
+    commit: 6ba077133111b76088f74a5ef4499193cae4c431 # v. 7.5.0
     additional steps:
     - composer update
     - database update
@@ -528,7 +528,7 @@ extensions:
 - SemanticScribunto:
     Wikidata ID: Q25662078
     repository: https://github.com/SemanticMediaWiki/SemanticScribunto
-    commit: 57e0d386b8e687b487357b8c57b8961b263dd1cf # v. 3.0.0
+    commit: 227075b5c7dd5d2519d026aab95bb3fa9a6988ca # v. 3.1.0
     required extensions:
     - Scribunto
     - SemanticMediaWiki
