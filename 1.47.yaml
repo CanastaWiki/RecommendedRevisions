@@ -659,6 +659,10 @@ extensions:
     commit: 0ab208d6723799520ce5fb7986757704ea46d344
     additional steps:
     - database update
+- Wanda:
+    Wikidata ID: Q136443157
+    branch: master
+    commit: 239a66757f38e3f285c7d712ec3ba0c593b5b07d # v. 4.0.0
 - WatchAnalytics:
     Wikidata ID: Q21679202
     branch: master
