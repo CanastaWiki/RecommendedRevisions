@@ -68,7 +68,7 @@ extensions:
 - Cargo:
     Wikidata ID: Q21676223
     branch: master
-    commit: 179c56364178eb4a9b87b07638ab7030b1cd5369 # v. 3.9.7
+    commit: 94f4b028c847bf500c98444a831e61a53fc6a342 # v. 3.9.8
     additional steps:
     - database update
 - CategoryTree:
@@ -96,7 +96,7 @@ extensions:
     bundled: true
 - cldr:
     Wikidata ID: Q21676160
-    commit: aab6413b57e424bbabd437e3434403a868483cc8
+    commit: eadb881152135ebcf1b7f703cf928aaf66123224
 - CodeEditor:
     Wikidata ID: Q21676530
     bundled: true
@@ -366,7 +366,7 @@ extensions:
 - Moderation:
     Wikidata ID: Q21677672
     repository: https://github.com/edwardspec/mediawiki-moderation
-    commit: ba8b0d4cd43eb56739a1484545dc60d56c1f3a67 # v. 1.9.10
+    commit: 79d57302fc68add5be176054ffdaa3dbd76b33cf # v. 1.9.24
     additional steps:
     - database update
 - MsUpload:
@@ -513,7 +513,7 @@ extensions:
 - SemanticMediaWiki:
     Wikidata ID: Q20728
     repository: https://github.com/SemanticMediaWiki/SemanticMediaWiki
-    commit: 6ba077133111b76088f74a5ef4499193cae4c431 # v. 7.5.0
+    commit: ca488b2e9daa85c3cc9b50a367793ed2e79aa371 # v. 7.5.2
     additional steps:
     - composer update
     - database update
