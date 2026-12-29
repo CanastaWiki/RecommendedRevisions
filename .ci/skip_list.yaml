@@ -155,8 +155,9 @@ partial_test_compat:
       - tests/phpunit/JavaScriptValidatorTest.php
   - name: PageForms
     mw_versions: ['1.47']
-    reason: PFMappingUtilsTest template expansion assertions; PFPageNameFormulaTest calls the deprecated WikiPage::getRedirectTarget
+    reason: PFMappingUtilsTest template expansion assertions; PFPageNameFormulaTest calls the deprecated WikiPage::getRedirectTarget; PFFormTest calls Hamcrest's equalTo(), which MediaWiki 1.47.2 doesn't install
     exclude_tests:
+      - tests/phpunit/integration/includes/PFFormTest.php
       - tests/phpunit/integration/includes/PFMappingUtilsTest.php
       - tests/phpunit/integration/includes/parserfunctions/PFPageNameFormulaTest.php
   - name: WikiSEO
@@ -207,6 +208,11 @@ partial_test_compat:
     reason: OwnersStructureTest finds resources/dist/mobile.config.js without an owner
     exclude_tests:
       - tests/phpunit/structure/OwnersStructureTest.php
+  - name: Nuke
+    mw_versions: ['1.43']
+    reason: SpecialNukeTest deletions throw "$text must be a string" on MediaWiki 1.43.15
+    exclude_tests:
+      - tests/phpunit/integration/SpecialNukeTest.php
   - name: Nuke
     mw_versions: ['1.47']
     reason: SpecialNukeCodexTest and SpecialNukeHTMLFormTest deletions throw "$text must be a string" on MediaWiki 1.47.1
