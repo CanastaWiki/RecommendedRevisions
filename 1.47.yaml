@@ -608,6 +608,8 @@ extensions:
 - TitleBlacklist:
     Wikidata ID: Q21678866
     bundled: true
+    additional steps:
+    - composer update
 - TitleIcon:
     Wikidata ID: Q21678880
     branch: master
