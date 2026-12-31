@@ -68,7 +68,7 @@ extensions:
 - Cargo:
     Wikidata ID: Q21676223
     branch: master
-    commit: 179c56364178eb4a9b87b07638ab7030b1cd5369 # v. 3.9.7
+    commit: 94f4b028c847bf500c98444a831e61a53fc6a342 # v. 3.9.8
     additional steps:
     - database update
 - CategoryTree:
